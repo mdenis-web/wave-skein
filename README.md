@@ -1,53 +1,53 @@
 # WaveSkein
 
-> Каталог и плеер публично доступных радиостанций.
-> AAC+ friendly. Без регистрации. Открытые данные.
+> A directory and player for publicly available radio stations.
+> AAC+ friendly. No sign-up. Open data.
 
 [![CI](https://github.com/mdenis-web/wave-skein/actions/workflows/ci.yml/badge.svg)](https://github.com/mdenis-web/wave-skein/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/mdenis-web/wave-skein)](https://github.com/mdenis-web/wave-skein/releases)
 [![License](https://img.shields.io/github/license/mdenis-web/wave-skein)](https://github.com/mdenis-web/wave-skein)
 
-## Что это
+## About
 
-WaveSkein — Android-приложение для поиска и прослушивания публично доступных
-радиопотоков (включая AAC+). Подкасты появятся в версии 2.1. Метаданные станций берутся из
-открытого каталога [Radio Browser](https://www.radio-browser.info/).
+WaveSkein is an Android app for finding and listening to publicly available radio
+streams, including AAC+. Podcasts will arrive in version 2.1. Station metadata comes from
+the open [Radio Browser](https://www.radio-browser.info/) directory.
 
-**Дисклеймер:** приложение не является радиостанцией, вещателем или
-правообладателем аудиоконтента. Подробнее — в [DISCLAIMER.md](DISCLAIMER.md).
+**Disclaimer:** the app is not a radio station, a broadcaster or a rights holder of the
+audio content. See [DISCLAIMER.md](DISCLAIMER.md) for details.
 
-## Скриншоты
+## Screenshots
 
 | Lite Wave | Dark Wave | Neon Wave |
 |---|---|---|
 | ![light](docs/screenshots/light.png) | ![dark](docs/screenshots/dark.png) | ![neon](docs/screenshots/neon.png) |
 
-## Стек
+## Tech stack
 
 - Kotlin, Jetpack Compose (Material 3)
 - MVVM + Clean Architecture
-- Media3 / ExoPlayer (фоновое воспроизведение, MediaSession)
+- Media3 / ExoPlayer (background playback, MediaSession)
 - Room, DataStore
 - Retrofit + OkHttp + kotlinx.serialization
 - Hilt
 - Coil
 - Detekt, ktlint, JUnit, Compose Test
 
-## Требования
+## Requirements
 
-- Android Studio с поддержкой Android Gradle Plugin 9.5
-- JDK: нужную версию Gradle загружает сам (toolchain 25)
+- Android Studio with support for Android Gradle Plugin 9.5
+- JDK: Gradle downloads the version it needs (toolchain 25)
 - Android SDK 37
-- Android 8.0 и новее (minSdk 26)
+- Android 8.0 or newer (minSdk 26)
 
-## Сборка
+## Build
 
 ```bash
 ./gradlew assembleDebug
 ./gradlew installDebug
 ```
 
-## Лицензия
+## License
 
-Исходный код распространяется по лицензии [GPL-3.0](LICENSE). Название WaveSkein и логотип
-лицензия на код не передаёт: для своих версий приложения используйте другое имя и значок.
+The source code is licensed under [GPL-3.0](LICENSE). The license does not cover the WaveSkein
+name and logo: use a different name and icon for your own versions of the app.

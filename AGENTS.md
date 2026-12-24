@@ -25,6 +25,11 @@ build: raise compileSdk to 37.2
 
 AI agents commit and push only when the user explicitly asks.
 
+## Language
+
+Everything in Git is in English: documents, code, comments, commit messages, pull requests.
+The only exception is content that makes the app multilingual, such as `values-ru/` and tests for it.
+
 ## The repository is public
 
 Never commit:
