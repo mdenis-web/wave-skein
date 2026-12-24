@@ -8,13 +8,16 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
+import com.waveskein.data.local.RoomFavoriteRepository
+import com.waveskein.data.local.RoomSearchHistoryRepository
 import com.waveskein.data.network.AndroidNetworkMonitor
 import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.data.radiobrowser.RadioBrowserApi
-import com.waveskein.data.radiobrowser.RadioBrowserRepository
 import com.waveskein.data.stationfailure.DataStoreStationFailureRepository
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.FavoriteRepository
+import com.waveskein.domain.repository.SearchHistoryRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import dagger.Binds
@@ -40,7 +43,13 @@ private const val CALL_TIMEOUT_SECONDS = 15L
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
     @Binds
-    abstract fun stationRepository(implementation: RadioBrowserRepository): StationRepository
+    abstract fun stationRepository(implementation: CachingStationRepository): StationRepository
+
+    @Binds
+    abstract fun favoriteRepository(implementation: RoomFavoriteRepository): FavoriteRepository
+
+    @Binds
+    abstract fun searchHistoryRepository(implementation: RoomSearchHistoryRepository): SearchHistoryRepository
 
     @Binds
     abstract fun radioPlayer(implementation: Media3RadioPlayer): RadioPlayer

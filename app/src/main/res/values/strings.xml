@@ -10,6 +10,7 @@
     <string name="stations_empty">No stations found</string>
     <string name="favorites_empty">Your favorite stations will appear here</string>
     <string name="station_unavailable">Unavailable</string>
+    <string name="favorite">Favorite</string>
     <string name="retry">Try again</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>

@@ -1,20 +1,26 @@
 package com.waveskein.presentation.stations
 
 import com.waveskein.core.error.AppError
+import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFailure
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
+import com.waveskein.domain.usecase.PlayStation
 import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -31,10 +37,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class StationsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
-    private val station = Station("a", "Jazz", "http://a", "", "MP3", 128, isHls = false)
+    private val station = Station(id = "a", name = "Jazz", streamUrl = "http://a", codec = "MP3")
     private val repository = FakeRepository(station)
     private val player = FakePlayer()
     private val failures = FakeFailures()
+    private val favorites = FakeFavorites()
+    private val errors = ErrorReporter()
     private val network = NetworkMonitor { isOnline }
     private var isOnline = true
     private val now = Instant.parse("2026-12-24T12:00:00Z")
@@ -113,8 +121,69 @@ class StationsViewModelTest {
         assertEquals(expected, viewModel.stations.value)
     }
 
+    @Test
+    fun `saved stations are shown when the directory is not available`() = runTest(dispatcher) {
+        isOnline = false
+        repository.result = Result.failure(IOException())
+        repository.saved = listOf(station)
+
+        assertEquals(StationsUiState.Loaded(listOf(station)), startViewModel().stations.value)
+        assertEquals(AppError.NO_CONNECTION, errors.errors.first())
+    }
+
+    @Test
+    fun `start list opens from saved stations before the answer`() = runTest(dispatcher) {
+        val fresh = station.copy(id = "b")
+        repository.saved = listOf(station)
+        repository.result = Result.success(listOf(fresh))
+        repository.delayMs = 1_000
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.stations.collect {} }
+
+        advanceTimeBy(500)
+        assertEquals(StationsUiState.Loaded(listOf(station)), viewModel.stations.value)
+
+        advanceUntilIdle()
+        assertEquals(StationsUiState.Loaded(listOf(fresh)), viewModel.stations.value)
+    }
+
+    @Test
+    fun `refresh keeps the list on the screen`() = runTest(dispatcher) {
+        val viewModel = startViewModel()
+        repository.delayMs = 1_000
+
+        viewModel.onRefresh()
+        advanceTimeBy(500)
+        assertEquals(true, viewModel.isRefreshing.value)
+        assertEquals(StationsUiState.Loaded(listOf(station)), viewModel.stations.value)
+
+        advanceUntilIdle()
+        assertEquals(false, viewModel.isRefreshing.value)
+    }
+
+    @Test
+    fun `favorite is marked in the list`() = runTest(dispatcher) {
+        val viewModel = startViewModel()
+
+        viewModel.onFavoriteClick(station)
+        advanceUntilIdle()
+
+        assertEquals(StationsUiState.Loaded(listOf(station), favoriteIds = setOf("a")), viewModel.stations.value)
+    }
+
+    private fun createViewModel() = StationsViewModel(
+        repository = repository,
+        favorites = favorites,
+        stationFailures = failures,
+        playStation = PlayStation(player, repository),
+        network = network,
+        errors = errors,
+        clock = Clock.fixed(now, ZoneOffset.UTC),
+        player = player,
+    )
+
     private fun TestScope.startViewModel(): StationsViewModel {
-        val viewModel = StationsViewModel(repository, player, failures, network, Clock.fixed(now, ZoneOffset.UTC))
+        val viewModel = createViewModel()
         backgroundScope.launch { viewModel.stations.collect {} }
         advanceTimeBy(1)
         advanceUntilIdle()
@@ -124,16 +193,35 @@ class StationsViewModelTest {
 
 private class FakeRepository(station: Station) : StationRepository {
     var result = Result.success(listOf(station))
+    var saved = emptyList<Station>()
+    var delayMs = 0L
     val names = mutableListOf<String>()
     val clicks = mutableListOf<String>()
 
     override suspend fun search(name: String, codec: String?): Result<List<Station>> {
         names += name
+        delay(delayMs)
         return result
     }
 
+    override suspend fun searchSaved(name: String, codec: String?) = saved
+
     override suspend fun reportClick(stationId: String) {
         clicks += stationId
+    }
+}
+
+private class FakeFavorites : FavoriteRepository {
+    override val favorites = MutableStateFlow(emptyList<Station>())
+
+    override suspend fun toggle(station: Station) = favorites.update {
+        if (station in
+            it
+        ) {
+            it - station
+        } else {
+            it + station
+        }
     }
 }
 

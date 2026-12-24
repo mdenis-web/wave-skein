@@ -10,7 +10,6 @@ import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,15 +58,9 @@ class MainViewModel @Inject constructor(
         // The same message is not shown twice at once.
         if (error in mutableMessages.value.toasts) return
         mutableMessages.update { it.copy(toasts = (it.toasts + error).takeLast(MAX_TOASTS)) }
-        viewModelScope.launch {
-            delay(if (error.category == ErrorCategory.INFO) INFO_DURATION_MS else ERROR_DURATION_MS)
-            onDismiss(error)
-        }
     }
 
     private companion object {
         const val MAX_TOASTS = 3
-        const val INFO_DURATION_MS = 4_000L
-        const val ERROR_DURATION_MS = 6_000L
     }
 }

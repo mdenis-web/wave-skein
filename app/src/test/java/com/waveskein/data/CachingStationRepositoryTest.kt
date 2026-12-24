@@ -1,0 +1,92 @@
+package com.waveskein.data
+
+import com.waveskein.data.local.CachedStationDao
+import com.waveskein.data.local.CachedStationEntity
+import com.waveskein.data.local.FavoriteDao
+import com.waveskein.data.local.FavoriteEntity
+import com.waveskein.data.local.StationFields
+import com.waveskein.data.local.toFields
+import com.waveskein.data.radiobrowser.FakeApi
+import com.waveskein.data.radiobrowser.RadioBrowserSource
+import com.waveskein.data.radiobrowser.ServerPool
+import com.waveskein.domain.model.Station
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class CachingStationRepositoryTest {
+    private val now = Instant.parse("2026-12-24T12:00:00Z")
+    private val api = FakeApi()
+    private val cache = FakeCache()
+    private val favorites = FakeFavoriteDao()
+    private val repository = CachingStationRepository(
+        source = RadioBrowserSource(api, ServerPool(api)),
+        cache = cache,
+        favorites = favorites,
+        clock = Clock.fixed(now, ZoneOffset.UTC),
+    )
+
+    @Test
+    fun `found stations are saved and refresh favorites`() = runTest {
+        repository.search(name = "", codec = null)
+
+        assertEquals(listOf("a"), cache.rows.map { it.station.id })
+        assertEquals(listOf("a"), favorites.updated.map { it.id })
+    }
+
+    @Test
+    fun `old stations are removed only after a successful search`() = runTest {
+        cache.rows = listOf(saved("old", "Old", savedAt = now - Duration.ofDays(2)))
+
+        api.failingSearches = 3
+        repository.search(name = "", codec = null)
+        assertEquals(listOf("old"), cache.rows.map { it.station.id })
+
+        repository.search(name = "", codec = null)
+        assertEquals(listOf("a"), cache.rows.map { it.station.id })
+    }
+
+    @Test
+    fun `saved stations are filtered by name and codec`() = runTest {
+        cache.rows = listOf(saved("a", "Радио Джаз"), saved("b", "Радио Джаз", codec = "AAC"), saved("c", "Rock"))
+
+        assertEquals(listOf("a"), repository.searchSaved(name = " джаз ", codec = "MP3").map { it.id })
+        assertEquals(3, repository.searchSaved(name = "", codec = null).size)
+    }
+
+    private fun saved(id: String, name: String, codec: String = "MP3", savedAt: Instant = now) =
+        CachedStationEntity(Station(id, name, "http://$id", codec = codec).toFields(), savedAt.toEpochMilli())
+}
+
+private class FakeCache : CachedStationDao {
+    var rows = emptyList<CachedStationEntity>()
+
+    override suspend fun getAll() = rows
+
+    override suspend fun upsert(stations: List<CachedStationEntity>) {
+        rows = rows + stations
+    }
+
+    override suspend fun deleteSavedBefore(timeMs: Long) {
+        rows = rows.filter { it.savedAtMs >= timeMs }
+    }
+}
+
+private class FakeFavoriteDao : FavoriteDao {
+    var updated = emptyList<StationFields>()
+
+    override fun observe() = flowOf(emptyList<FavoriteEntity>())
+
+    override suspend fun insert(favorite: FavoriteEntity) = Unit
+
+    override suspend fun delete(id: String) = 0
+
+    override suspend fun update(stations: List<StationFields>) {
+        updated = stations
+    }
+}

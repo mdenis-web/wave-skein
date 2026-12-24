@@ -36,8 +36,13 @@ data class StationDto(
     val name: String = "",
     val url: String = "",
     @SerialName("url_resolved") val resolvedUrl: String = "",
+    val favicon: String = "",
+    val tags: String = "",
     val country: String = "",
+    @SerialName("countrycode") val countryCode: String = "",
+    val language: String = "",
     val codec: String = "",
     val bitrate: Int = 0,
     val hls: Int = 0,
+    @SerialName("clickcount") val clickCount: Int = 0,
 )
