@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
             WaveSkeinTheme {
                 var isSplashVisible by rememberSaveable { mutableStateOf(isColdStart) }
                 Box {
-                    MainScreen()
+                    MainScreen(isCovered = isSplashVisible)
                     AnimatedVisibility(
                         visible = isSplashVisible,
                         enter = EnterTransition.None,

@@ -17,8 +17,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -31,6 +33,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.waveskein.core.error.AppError
+import com.waveskein.core.error.ErrorCategory
 import com.waveskein.presentation.components.CriticalDialog
 import com.waveskein.presentation.components.LogoLockup
 import com.waveskein.presentation.components.Toast
@@ -38,9 +42,14 @@ import com.waveskein.presentation.favorites.FavoritesScreen
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.StationsScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
+import kotlinx.coroutines.delay
 
+private const val INFO_DURATION_MS = 4_000L
+private const val ERROR_DURATION_MS = 6_000L
+
+/** Messages wait while [isCovered] by the splash screen, otherwise they would close unseen. */
 @Composable
-fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = hiltViewModel()) {
+fun MainScreen(isCovered: Boolean, modifier: Modifier = Modifier, viewModel: MainViewModel = hiltViewModel()) {
     val playback by viewModel.playback.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val navController = rememberNavController()
@@ -56,8 +65,10 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = hiltVie
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 10.dp),
                 ) {
-                    messages.toasts.forEach { error ->
-                        key(error) { Toast(error, onDismiss = { viewModel.onDismiss(error) }) }
+                    if (!isCovered) {
+                        messages.toasts.forEach { error ->
+                            key(error) { TimedToast(error, onDismiss = { viewModel.onDismiss(error) }) }
+                        }
                     }
                 }
             }
@@ -65,7 +76,19 @@ fun MainScreen(modifier: Modifier = Modifier, viewModel: MainViewModel = hiltVie
             BottomNav(currentRoute, onSelect = navController::openTab)
         }
     }
-    messages.critical?.let { error -> CriticalDialog(error, onDismiss = { viewModel.onDismiss(error) }) }
+    if (!isCovered) {
+        messages.critical?.let { error -> CriticalDialog(error, onDismiss = { viewModel.onDismiss(error) }) }
+    }
+}
+
+@Composable
+private fun TimedToast(error: AppError, onDismiss: () -> Unit) {
+    val dismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(error) {
+        delay(if (error.category == ErrorCategory.INFO) INFO_DURATION_MS else ERROR_DURATION_MS)
+        dismiss()
+    }
+    Toast(error, onDismiss)
 }
 
 @Composable

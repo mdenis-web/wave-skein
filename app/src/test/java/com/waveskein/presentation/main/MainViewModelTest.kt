@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -41,14 +40,14 @@ class MainViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `failed station shows a toast that closes itself`() = runTest(dispatcher) {
+    fun `failed station shows a toast until it is closed`() = runTest(dispatcher) {
         val viewModel = createViewModel()
 
         state.value = PlaybackState(stationId = "a", status = PlaybackState.Status.FAILED)
         runCurrent()
         assertEquals(listOf(AppError.STATION_UNAVAILABLE), viewModel.messages.value.toasts)
 
-        advanceTimeBy(6_001)
+        viewModel.onDismiss(AppError.STATION_UNAVAILABLE)
         assertEquals(emptyList<AppError>(), viewModel.messages.value.toasts)
     }
 
