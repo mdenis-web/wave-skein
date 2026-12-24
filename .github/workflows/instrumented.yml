@@ -46,6 +46,11 @@ jobs:
           # Android 17 does not boot in time with the default emulator memory.
           cores: 4
           ram-size: 4096M
+          # The preinstalled avdmanager does not know versions like 37.0 and writes android-0. The emulator then
+          # turns off a graphics feature, and the system crashes when it saves a screenshot of a closed app.
+          pre-emulator-launch-script: |
+            sed -i 's/^target=android-0$/target=android-${{ matrix.api-level }}/' "$ANDROID_AVD_HOME/test.ini"
+            grep '^target=android-${{ matrix.api-level }}$' "$ANDROID_AVD_HOME/test.ini"
           # The test report does not say why the system itself crashed, so keep the device log.
           script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b all > device-log.txt; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
