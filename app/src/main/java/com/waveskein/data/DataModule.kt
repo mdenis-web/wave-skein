@@ -1,0 +1,53 @@
+package com.waveskein.data
+
+import com.waveskein.BuildConfig
+import com.waveskein.data.playback.Media3RadioPlayer
+import com.waveskein.data.radiobrowser.RadioBrowserApi
+import com.waveskein.data.radiobrowser.RadioBrowserRepository
+import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.StationRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+internal const val USER_AGENT = "WaveSkein/${BuildConfig.VERSION_NAME} (Android; waveskein@gmail.com)"
+
+private const val CALL_TIMEOUT_SECONDS = 15L
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+    @Binds
+    abstract fun stationRepository(implementation: RadioBrowserRepository): StationRepository
+
+    @Binds
+    abstract fun radioPlayer(implementation: Media3RadioPlayer): RadioPlayer
+
+    companion object {
+        @Provides
+        @Singleton
+        fun radioBrowserApi(): RadioBrowserApi {
+            val client = OkHttpClient.Builder()
+                .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .addInterceptor { chain ->
+                    chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
+                }.build()
+            val json = Json { ignoreUnknownKeys = true }
+            return Retrofit.Builder()
+                .baseUrl("https://all.api.radio-browser.info/")
+                .client(client)
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+                .build()
+                .create(RadioBrowserApi::class.java)
+        }
+    }
+}

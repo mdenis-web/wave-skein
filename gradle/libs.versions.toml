@@ -9,7 +9,7 @@ coreKtx = "1.20.0"
 coreSplashscreen = "1.2.0"
 lifecycle = "2.11.1"
 navigation = "2.10.2"
-hiltNavigation = "1.4.0"
+androidxHilt = "1.4.0"
 media3 = "1.11.2"
 room = "2.8.5"
 datastore = "1.3.0"
@@ -50,7 +50,7 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 # DI
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
-androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigation" }
+androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
 
 # Data
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

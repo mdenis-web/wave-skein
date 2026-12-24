@@ -1,3 +1,15 @@
 <resources>
     <string name="app_name" translatable="false">WaveSkein</string>
+    <string name="search_hint">Station name</string>
+    <string name="filter_all">All</string>
+    <string name="stations_empty">No stations found</string>
+    <string name="stations_error">Could not load stations. Check your connection.</string>
+    <string name="retry">Try again</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="status_buffering">Connecting…</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_playing">On air</string>
+    <string name="status_failed">The station is not responding</string>
+    <string name="bitrate">%1$d kbps</string>
 </resources>
