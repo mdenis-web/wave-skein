@@ -13,7 +13,7 @@ import timber.log.Timber
 private val STATION_ERRORS =
     PlaybackException.ERROR_CODE_IO_UNSPECIFIED..PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
 
-/** Tells whether a station started, shows track titles and restarts a live stream that ended on the server side. */
+/** Keeps the player on the live moment: shows track titles, reconnects, and tells whether a station started. */
 @OptIn(UnstableApi::class)
 internal class LiveStreamListener(
     private val player: Player,
@@ -36,6 +36,11 @@ internal class LiveStreamListener(
         stationId?.let(onStarted)
     }
 
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        // A paused live stream would continue from the past, and its download would go on for a while.
+        if (!playWhenReady) player.stop()
+    }
+
     override fun onMetadata(metadata: Metadata) {
         val track = metadata.icyTitle() ?: return
         val item = player.currentMediaItem ?: return
@@ -56,6 +61,15 @@ internal class LiveStreamListener(
         when {
             error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> restart()
             error.errorCode in STATION_ERRORS && !retryPolicy.hasPlayed -> stationId?.let(onStartFailed)
+        }
+    }
+
+    /** Does not wait for the next attempt, which may be half a minute away. */
+    fun onNetworkReturned() {
+        if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING && retryPolicy.hasPlayed) {
+            Timber.i("The network is back, reconnecting")
+            player.stop()
+            player.prepare()
         }
     }
 

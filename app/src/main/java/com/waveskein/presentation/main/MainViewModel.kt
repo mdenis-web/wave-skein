@@ -8,14 +8,18 @@ import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.FavoriteRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -26,9 +30,14 @@ data class MessagesUiState(val toasts: List<AppError> = emptyList(), val critica
 class MainViewModel @Inject constructor(
     private val player: RadioPlayer,
     private val network: NetworkMonitor,
+    private val favorites: FavoriteRepository,
     errors: ErrorReporter,
 ) : ViewModel() {
     val playback: StateFlow<PlaybackState> = player.state
+
+    val isFavorite: StateFlow<Boolean> = combine(player.state, favorites.favorites) { playback, saved ->
+        saved.any { it.id == playback.stationId }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
     private val mutableMessages = MutableStateFlow(MessagesUiState())
     val messages: StateFlow<MessagesUiState> = mutableMessages.asStateFlow()
@@ -45,6 +54,13 @@ class MainViewModel @Inject constructor(
     }
 
     fun onTogglePlayback() = player.togglePlayback()
+
+    fun onStop() = player.stop()
+
+    fun onFavoriteClick() {
+        val station = player.state.value.station ?: return
+        viewModelScope.launch { favorites.toggle(station) }
+    }
 
     fun onDismiss(error: AppError) = mutableMessages.update {
         MessagesUiState(toasts = it.toasts - error, critical = it.critical.takeIf { critical -> critical != error })

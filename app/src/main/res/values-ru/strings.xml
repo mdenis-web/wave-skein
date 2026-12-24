@@ -115,4 +115,9 @@
     <string name="genre_culture">Культура</string>
     <string name="genre_comedy">Юмор</string>
     <string name="genre_kids">Детское</string>
+    <string name="stop">Остановить</string>
+    <string name="player_title">Сейчас играет</string>
+    <string name="player_open">Открыть плеер</string>
+    <string name="player_close">Свернуть плеер</string>
+    <string name="player_choose_other">Выбрать другую станцию</string>
 </resources>

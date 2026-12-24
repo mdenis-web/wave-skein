@@ -67,12 +67,23 @@ class Media3RadioPlayer @Inject constructor(
 
     override fun togglePlayback() {
         val player = controller ?: return
-        if (player.playWhenReady && player.playerError == null) {
-            player.pause()
-        } else {
-            // After an error the player is idle and has to load the stream again.
-            player.prepare()
-            player.play()
+        when (player.toPlaybackState().status) {
+            Status.PLAYING, Status.BUFFERING -> player.pause()
+
+            else -> {
+                // Another app may be holding the sound, and only a new start asks for it again.
+                if (player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) player.pause()
+                player.prepare()
+                player.play()
+            }
+        }
+    }
+
+    override fun stop() {
+        pendingStation = null
+        controller?.run {
+            stop()
+            clearMediaItems()
         }
     }
 
@@ -102,18 +113,16 @@ class Media3RadioPlayer @Inject constructor(
 
 private fun Player.toPlaybackState(): PlaybackState {
     val item = currentMediaItem ?: return PlaybackState()
-    val station = item.mediaMetadata.station?.toString().orEmpty()
-    val status = when {
-        playerError != null -> Status.FAILED
-        isPlaying -> Status.PLAYING
-        playWhenReady && playbackState == Player.STATE_BUFFERING -> Status.BUFFERING
-        playbackState == Player.STATE_IDLE -> Status.IDLE
-        else -> Status.PAUSED
-    }
+    val station = item.toStation()
+    val isWaitingForSound = playWhenReady && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
     return PlaybackState(
-        stationId = item.mediaId,
-        stationName = station,
-        trackTitle = item.mediaMetadata.title?.toString()?.takeIf { it != station },
-        status = status,
+        station = station,
+        trackTitle = item.mediaMetadata.title?.toString()?.takeIf { it != station.name },
+        status = when {
+            playerError != null -> Status.FAILED
+            isPlaying -> Status.PLAYING
+            isWaitingForSound -> Status.BUFFERING
+            else -> Status.PAUSED
+        },
     )
 }

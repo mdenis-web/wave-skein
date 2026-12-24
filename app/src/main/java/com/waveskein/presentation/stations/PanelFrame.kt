@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -35,13 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waveskein.R
+import com.waveskein.presentation.components.isLowScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import kotlinx.coroutines.launch
 
 private const val PANEL_HEIGHT = 0.6f
-
-/** On a low screen, such as a phone on its side, a part of the height is not enough. */
-private val LOW_SCREEN = 480.dp
 
 /** The shared look of the bottom panels. [footer] and [content] receive a function that closes the panel. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +54,6 @@ fun PanelFrame(
     val close: () -> Unit = {
         scope.launch { state.hide() }.invokeOnCompletion { if (!state.isVisible) onDismiss() }
     }
-    val isLowScreen = LocalWindowInfo.current.containerDpSize.height < LOW_SCREEN
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
@@ -65,7 +61,7 @@ fun PanelFrame(
         containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = WaveSkeinTheme.colors.sheetMask,
     ) {
-        Column(Modifier.fillMaxHeight(if (isLowScreen) 1f else PANEL_HEIGHT)) {
+        Column(Modifier.fillMaxHeight(if (isLowScreen()) 1f else PANEL_HEIGHT)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 20.dp, end = 8.dp),
