@@ -1,0 +1,14 @@
+<resources>
+    <string name="search_hint">Название станции</string>
+    <string name="filter_all">Все</string>
+    <string name="stations_empty">Станции не найдены</string>
+    <string name="stations_error">Не удалось загрузить станции. Проверьте подключение.</string>
+    <string name="retry">Повторить</string>
+    <string name="play">Слушать</string>
+    <string name="pause">Пауза</string>
+    <string name="status_buffering">Подключение…</string>
+    <string name="status_paused">Пауза</string>
+    <string name="status_playing">В эфире</string>
+    <string name="status_failed">Станция не отвечает</string>
+    <string name="bitrate">%1$d кбит/с</string>
+</resources>
