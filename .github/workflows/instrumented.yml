@@ -46,10 +46,13 @@ jobs:
           # Android 17 does not boot in time with the default emulator memory.
           cores: 4
           ram-size: 4096M
-          script: ./gradlew connectedDebugAndroidTest
+          # The test report does not say why the system itself crashed, so keep the device log.
+          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b all > device-log.txt; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: reports-api-${{ matrix.api-level }}
-          path: app/build/reports/androidTests/
+          path: |
+            app/build/reports/androidTests/
+            device-log.txt
           retention-days: 7
