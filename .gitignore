@@ -1,15 +1,32 @@
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+# IDE
+.idea/
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
-local.properties
+
+# Private working documents
+/ia-docs/
+
+# Secrets
+*.jks
+*.keystore
+.env
+.env.*
+secrets.properties
+google-services.json
+
+# Kotlin
+.kotlin/
+
+# Local agent settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Logs and memory dumps
+*.log
+*.hprof
