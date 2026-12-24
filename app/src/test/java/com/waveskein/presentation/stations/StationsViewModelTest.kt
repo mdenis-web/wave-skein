@@ -3,10 +3,15 @@ package com.waveskein.presentation.stations
 import com.waveskein.core.error.AppError
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.model.StationFailure
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,8 +34,10 @@ class StationsViewModelTest {
     private val station = Station("a", "Jazz", "http://a", "", "MP3", 128, isHls = false)
     private val repository = FakeRepository(station)
     private val player = FakePlayer()
+    private val failures = FakeFailures()
     private val network = NetworkMonitor { isOnline }
     private var isOnline = true
+    private val now = Instant.parse("2026-12-24T12:00:00Z")
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -83,8 +90,31 @@ class StationsViewModelTest {
         assertEquals(StationsUiState.Failed(AppError.NO_CONNECTION), startViewModel().stations.value)
     }
 
+    @Test
+    fun `unavailable station moves to the end when the list loads`() = runTest(dispatcher) {
+        val working = station.copy(id = "b")
+        repository.result = Result.success(listOf(station, working))
+        failures.failures.value = mapOf("a" to StationFailure(2, now))
+
+        val expected = StationsUiState.Loaded(listOf(working, station), unavailableIds = setOf("a"))
+        assertEquals(expected, startViewModel().stations.value)
+    }
+
+    @Test
+    fun `station is marked in place while the list is open`() = runTest(dispatcher) {
+        val working = station.copy(id = "b")
+        repository.result = Result.success(listOf(station, working))
+        val viewModel = startViewModel()
+
+        failures.failures.value = mapOf("a" to StationFailure(2, now))
+        advanceUntilIdle()
+
+        val expected = StationsUiState.Loaded(listOf(station, working), unavailableIds = setOf("a"))
+        assertEquals(expected, viewModel.stations.value)
+    }
+
     private fun TestScope.startViewModel(): StationsViewModel {
-        val viewModel = StationsViewModel(repository, player, network)
+        val viewModel = StationsViewModel(repository, player, failures, network, Clock.fixed(now, ZoneOffset.UTC))
         backgroundScope.launch { viewModel.stations.collect {} }
         advanceTimeBy(1)
         advanceUntilIdle()
@@ -105,6 +135,14 @@ private class FakeRepository(station: Station) : StationRepository {
     override suspend fun reportClick(stationId: String) {
         clicks += stationId
     }
+}
+
+private class FakeFailures : StationFailureRepository {
+    override val failures = MutableStateFlow(emptyMap<String, StationFailure>())
+
+    override suspend fun recordFailure(stationId: String) = Unit
+
+    override suspend fun recordSuccess(stationId: String) = Unit
 }
 
 private class FakePlayer : RadioPlayer {

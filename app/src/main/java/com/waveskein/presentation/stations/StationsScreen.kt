@@ -143,6 +143,7 @@ private fun StationsContent(
                     StationCard(
                         station = station,
                         isCurrent = station.id == currentId,
+                        isUnavailable = station.id in state.unavailableIds,
                         onClick = { onPlay(station) },
                     )
                 }
@@ -152,7 +153,7 @@ private fun StationsContent(
 }
 
 @Composable
-private fun StationCard(station: Station, isCurrent: Boolean, onClick: () -> Unit) {
+private fun StationCard(station: Station, isCurrent: Boolean, isUnavailable: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val details = listOfNotNull(
         station.country.ifEmpty { null },
@@ -188,6 +189,14 @@ private fun StationCard(station: Station, isCurrent: Boolean, onClick: () -> Uni
                     color = scheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (isUnavailable) {
+                Text(
+                    text = stringResource(R.string.station_unavailable),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.error,
                 )
             }
         }

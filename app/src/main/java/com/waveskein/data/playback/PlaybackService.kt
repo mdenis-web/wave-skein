@@ -17,16 +17,43 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.waveskein.MainActivity
 import com.waveskein.data.USER_AGENT
+import com.waveskein.domain.network.NetworkMonitor
+import com.waveskein.domain.repository.StationFailureRepository
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 @OptIn(UnstableApi::class)
+@AndroidEntryPoint
 class PlaybackService : MediaSessionService() {
+    @Inject
+    lateinit var stationFailures: StationFailureRepository
+
+    @Inject
+    lateinit var network: NetworkMonitor
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
 
     override fun onCreate() {
         super.onCreate()
         val retryPolicy = LiveStreamRetryPolicy()
         val player = createPlayer(retryPolicy)
-        player.addListener(LiveStreamListener(player, retryPolicy))
+        player.addListener(
+            LiveStreamListener(
+                player = player,
+                retryPolicy = retryPolicy,
+                onStarted = { id -> scope.launch { stationFailures.recordSuccess(id) } },
+                onStartFailed = { id ->
+                    // Without internet access every station fails, and that says nothing about the station.
+                    if (network.isOnline()) scope.launch { stationFailures.recordFailure(id) }
+                },
+            ),
+        )
         val openApp = PendingIntent.getActivity(
             this,
             0,
@@ -47,6 +74,7 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         session = null
+        scope.cancel()
         super.onDestroy()
     }
 

@@ -1,18 +1,29 @@
 package com.waveskein.data
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
 import com.waveskein.data.network.AndroidNetworkMonitor
 import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.data.radiobrowser.RadioBrowserApi
 import com.waveskein.data.radiobrowser.RadioBrowserRepository
+import com.waveskein.data.stationfailure.DataStoreStationFailureRepository
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
@@ -35,9 +46,22 @@ abstract class DataModule {
     abstract fun radioPlayer(implementation: Media3RadioPlayer): RadioPlayer
 
     @Binds
+    abstract fun stationFailureRepository(implementation: DataStoreStationFailureRepository): StationFailureRepository
+
+    @Binds
     abstract fun networkMonitor(implementation: AndroidNetworkMonitor): NetworkMonitor
 
     companion object {
+        @Provides
+        fun clock(): Clock = Clock.systemUTC()
+
+        @Provides
+        @Singleton
+        fun preferences(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(
+                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            ) { context.preferencesDataStoreFile("waveskein") }
+
         @Provides
         @Singleton
         fun radioBrowserApi(): RadioBrowserApi {

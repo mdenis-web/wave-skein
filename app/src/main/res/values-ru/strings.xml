@@ -8,6 +8,7 @@
     <string name="filter_all">Все</string>
     <string name="stations_empty">Станции не найдены</string>
     <string name="favorites_empty">Здесь появятся ваши любимые станции</string>
+    <string name="station_unavailable">Недоступна</string>
     <string name="retry">Повторить</string>
     <string name="play">Слушать</string>
     <string name="pause">Пауза</string>

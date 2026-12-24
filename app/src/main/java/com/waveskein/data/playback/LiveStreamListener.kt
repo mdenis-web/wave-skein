@@ -9,10 +9,18 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import timber.log.Timber
 
-/** Shows track titles and restarts a live stream that ended on the server side. */
+/** Error codes of the source, its format and its decoder. Other errors are not caused by the station. */
+private val STATION_ERRORS =
+    PlaybackException.ERROR_CODE_IO_UNSPECIFIED..PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+
+/** Tells whether a station started, shows track titles and restarts a live stream that ended on the server side. */
 @OptIn(UnstableApi::class)
-internal class LiveStreamListener(private val player: Player, private val retryPolicy: LiveStreamRetryPolicy) :
-    Player.Listener {
+internal class LiveStreamListener(
+    private val player: Player,
+    private val retryPolicy: LiveStreamRetryPolicy,
+    private val onStarted: (stationId: String) -> Unit,
+    private val onStartFailed: (stationId: String) -> Unit,
+) : Player.Listener {
     private var stationId: String? = null
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -23,7 +31,9 @@ internal class LiveStreamListener(private val player: Player, private val retryP
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
-        if (isPlaying) retryPolicy.hasPlayed = true
+        if (!isPlaying) return
+        retryPolicy.hasPlayed = true
+        stationId?.let(onStarted)
     }
 
     override fun onMetadata(metadata: Metadata) {
@@ -43,7 +53,10 @@ internal class LiveStreamListener(private val player: Player, private val retryP
 
     override fun onPlayerError(error: PlaybackException) {
         Timber.w(error, "Playback failed: %s", error.errorCodeName)
-        if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) restart()
+        when {
+            error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> restart()
+            error.errorCode in STATION_ERRORS && !retryPolicy.hasPlayed -> stationId?.let(onStartFailed)
+        }
     }
 
     private fun restart() {
