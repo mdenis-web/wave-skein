@@ -2,79 +2,63 @@ package com.waveskein.presentation.stations
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waveskein.core.error.AppError
-import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.CatalogSettings
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.model.StationFilter
+import com.waveskein.domain.model.StationQuery
+import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.model.unavailableIds
-import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
-import com.waveskein.domain.repository.StationRepository
 import com.waveskein.domain.usecase.PlayStation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
-sealed interface StationsUiState {
-    data object Loading : StationsUiState
-
-    data class Failed(val error: AppError) : StationsUiState
-
-    data class Loaded(
-        val stations: List<Station>,
-        val unavailableIds: Set<String> = emptySet(),
-        val favoriteIds: Set<String> = emptySet(),
-    ) : StationsUiState
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class StationsViewModel @Inject constructor(
-    private val repository: StationRepository,
+    private val loader: StationLoader,
+    private val settings: CatalogSettingsRepository,
     private val favorites: FavoriteRepository,
     private val stationFailures: StationFailureRepository,
     private val playStation: PlayStation,
-    private val network: NetworkMonitor,
-    private val errors: ErrorReporter,
     private val clock: Clock,
     player: RadioPlayer,
 ) : ViewModel() {
-    private enum class Trigger { OPEN, TYPING, REFRESH }
+    private data class Request(val query: StationQuery, val attempt: Int = 0, val isRefresh: Boolean = false)
 
-    private data class Request(
-        val name: String = "",
-        val codec: String? = null,
-        val attempt: Int = 0,
-        val trigger: Trigger = Trigger.OPEN,
-    )
-
-    private val request = MutableStateFlow(Request())
+    /** Null until the settings are read. */
+    private val request = MutableStateFlow<Request?>(null)
 
     val playback: StateFlow<PlaybackState> = player.state
+
+    val query: StateFlow<StationQuery> = request
+        .map { it?.query ?: StationQuery() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, StationQuery())
 
     private val mutableIsRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = mutableIsRefreshing.asStateFlow()
 
-    private val catalog = request.transformLatest { current ->
-        mutableIsRefreshing.value = current.trigger == Trigger.REFRESH
-        if (current.trigger == Trigger.TYPING) delay(TYPING_DELAY_MS)
-        if (current.trigger != Trigger.REFRESH) emit(whileLoading(current))
-        emit(load(current))
-        mutableIsRefreshing.value = false
+    private val catalog = request.filterNotNull().flatMapLatest { current ->
+        mutableIsRefreshing.value = current.isRefresh
+        loader.load(current.query, current.isRefresh).onEach { mutableIsRefreshing.value = false }
     }
 
     val stations: StateFlow<StationsUiState> =
@@ -89,14 +73,28 @@ class StationsViewModel @Inject constructor(
             }
         }.stateIn(viewModelScope, SharingStarted.Lazily, StationsUiState.Loading)
 
-    fun onNameChange(name: String) = request.update { it.copy(name = name, trigger = Trigger.TYPING) }
+    init {
+        viewModelScope.launch {
+            val saved = settings.load()
+            request.value = Request(StationQuery(sort = saved.sort, filter = saved.filter))
+        }
+    }
 
-    fun onCodecChange(codec: String?) = request.update { it.copy(codec = codec, trigger = Trigger.OPEN) }
+    fun onSearch(name: String) = change { it.copy(name = name.trim()) }
 
-    fun onRetry() = request.update { it.copy(attempt = it.attempt + 1, trigger = Trigger.OPEN) }
+    fun onSortChange(sort: StationSort) = change { it.copy(sort = sort) }
+
+    fun onFilterChange(filter: StationFilter) = change { it.copy(filter = filter) }
+
+    /** Shows all stations again, but keeps their order. */
+    fun onReset() = change { StationQuery(sort = it.sort) }
+
+    fun onRetry() = request.update { it?.copy(attempt = it.attempt + 1, isRefresh = false) }
 
     /** Unlike [onRetry], keeps the current list on the screen. */
-    fun onRefresh() = request.update { it.copy(attempt = it.attempt + 1, trigger = Trigger.REFRESH) }
+    fun onRefresh() = request.update { it?.copy(attempt = it.attempt + 1, isRefresh = true) }
+
+    fun onNextPage() = loader.requestNextPage()
 
     fun onPlay(station: Station) {
         viewModelScope.launch { playStation(station) }
@@ -106,34 +104,12 @@ class StationsViewModel @Inject constructor(
         viewModelScope.launch { favorites.toggle(station) }
     }
 
-    /** The start list opens at once from the saved stations. Other saved lists are incomplete, so they wait. */
-    private suspend fun whileLoading(request: Request): StationsUiState {
-        val isStartList = request.name.isBlank() && request.codec == null
-        val saved = if (isStartList) repository.searchSaved(request.name, request.codec) else emptyList()
-        return if (saved.isEmpty()) StationsUiState.Loading else loaded(saved)
-    }
-
-    private suspend fun load(request: Request): StationsUiState = repository.search(request.name, request.codec).fold(
-        onSuccess = { loaded(it) },
-        onFailure = {
-            val error = if (network.isOnline()) AppError.DIRECTORY_UNAVAILABLE else AppError.NO_CONNECTION
-            val saved = repository.searchSaved(request.name, request.codec)
-            if (saved.isEmpty()) {
-                StationsUiState.Failed(error)
-            } else {
-                errors.report(error)
-                loaded(saved)
-            }
-        },
-    )
-
-    /** The order is set once per load, so that a row does not jump away right after a tap. */
-    private suspend fun loaded(stations: List<Station>): StationsUiState.Loaded {
-        val unavailable = stationFailures.failures.first().unavailableIds(clock.instant())
-        return StationsUiState.Loaded(stations.sortedBy { it.id in unavailable })
-    }
-
-    private companion object {
-        const val TYPING_DELAY_MS = 400L
+    private fun change(transform: (StationQuery) -> StationQuery) {
+        val old = request.value ?: return
+        val query = transform(old.query)
+        request.value = old.copy(query = query, isRefresh = false)
+        if (query.sort != old.query.sort || query.filter != old.query.filter) {
+            viewModelScope.launch { settings.save(CatalogSettings(query.sort, query.filter)) }
+        }
     }
 }

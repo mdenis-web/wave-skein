@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import retrofit2.http.GET
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 import retrofit2.http.Url
 
 /** The directory has several equal servers, so each call receives a full URL. */
@@ -15,11 +16,9 @@ interface RadioBrowserApi {
     @GET
     suspend fun search(
         @Url url: String,
-        @Query("name") name: String?,
-        @Query("codec") codec: String?,
+        @QueryMap parameters: Map<String, String>,
         @Query("limit") limit: Int,
-        @Query("order") order: String = "clickcount",
-        @Query("reverse") reverse: Boolean = true,
+        @Query("offset") offset: Int,
         @Query("hidebroken") hideBroken: Boolean = true,
     ): List<StationDto>
 

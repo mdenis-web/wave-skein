@@ -10,6 +10,9 @@ import com.waveskein.data.radiobrowser.FakeApi
 import com.waveskein.data.radiobrowser.RadioBrowserSource
 import com.waveskein.data.radiobrowser.ServerPool
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.model.StationFilter
+import com.waveskein.domain.model.StationQuery
+import com.waveskein.domain.model.StationSort
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -33,7 +36,7 @@ class CachingStationRepositoryTest {
 
     @Test
     fun `found stations are saved and refresh favorites`() = runTest {
-        repository.search(name = "", codec = null)
+        repository.search(StationQuery(), page = 0)
 
         assertEquals(listOf("a"), cache.rows.map { it.station.id })
         assertEquals(listOf("a"), favorites.updated.map { it.id })
@@ -41,26 +44,32 @@ class CachingStationRepositoryTest {
 
     @Test
     fun `old stations are removed only after a successful search`() = runTest {
-        cache.rows = listOf(saved("old", "Old", savedAt = now - Duration.ofDays(2)))
+        cache.rows = listOf(saved(Station("old", "Old", "http://old"), savedAt = now - Duration.ofDays(2)))
 
         api.failingSearches = 3
-        repository.search(name = "", codec = null)
+        repository.search(StationQuery(), page = 0)
         assertEquals(listOf("old"), cache.rows.map { it.station.id })
 
-        repository.search(name = "", codec = null)
+        repository.search(StationQuery(), page = 0)
         assertEquals(listOf("a"), cache.rows.map { it.station.id })
     }
 
     @Test
-    fun `saved stations are filtered by name and codec`() = runTest {
-        cache.rows = listOf(saved("a", "Радио Джаз"), saved("b", "Радио Джаз", codec = "AAC"), saved("c", "Rock"))
+    fun `saved stations follow the same query`() = runTest {
+        cache.rows = listOf(
+            saved(Station("a", "Радио Джаз", "http://a", tags = listOf("jazz"), bitrateKbps = 64)),
+            saved(Station("b", "Джаз FM", "http://b", tags = listOf("jazz"), bitrateKbps = 320)),
+            saved(Station("c", "Джаз и рок", "http://c", tags = listOf("rock"))),
+            saved(Station("d", "Rock", "http://d", tags = listOf("jazz"))),
+        )
+        val query = StationQuery(" джаз ", StationSort.BEST_QUALITY, StationFilter(genres = setOf("jazz", "blues")))
 
-        assertEquals(listOf("a"), repository.searchSaved(name = " джаз ", codec = "MP3").map { it.id })
-        assertEquals(3, repository.searchSaved(name = "", codec = null).size)
+        assertEquals(listOf("b", "a"), repository.searchSaved(query).map { it.id })
+        assertEquals(4, repository.searchSaved(StationQuery()).size)
     }
 
-    private fun saved(id: String, name: String, codec: String = "MP3", savedAt: Instant = now) =
-        CachedStationEntity(Station(id, name, "http://$id", codec = codec).toFields(), savedAt.toEpochMilli())
+    private fun saved(station: Station, savedAt: Instant = now) =
+        CachedStationEntity(station.toFields(), savedAt.toEpochMilli())
 }
 
 private class FakeCache : CachedStationDao {

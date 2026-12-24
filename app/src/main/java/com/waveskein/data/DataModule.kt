@@ -16,6 +16,7 @@ import com.waveskein.data.radiobrowser.RadioBrowserApi
 import com.waveskein.data.stationfailure.DataStoreStationFailureRepository
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.SearchHistoryRepository
 import com.waveskein.domain.repository.StationFailureRepository
@@ -47,6 +48,11 @@ abstract class DataModule {
 
     @Binds
     abstract fun favoriteRepository(implementation: RoomFavoriteRepository): FavoriteRepository
+
+    @Binds
+    abstract fun catalogSettingsRepository(
+        implementation: DataStoreCatalogSettingsRepository,
+    ): CatalogSettingsRepository
 
     @Binds
     abstract fun searchHistoryRepository(implementation: RoomSearchHistoryRepository): SearchHistoryRepository
