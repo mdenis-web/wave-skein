@@ -7,6 +7,8 @@ import com.waveskein.data.local.FavoriteDao
 import com.waveskein.data.local.toFields
 import com.waveskein.data.radiobrowser.RadioBrowserSource
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.model.StationPage
+import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.repository.StationRepository
 import java.time.Clock
 import java.time.Duration
@@ -20,14 +22,11 @@ class CachingStationRepository @Inject constructor(
     private val favorites: FavoriteDao,
     private val clock: Clock,
 ) : StationRepository {
-    override suspend fun search(name: String, codec: String?): Result<List<Station>> =
-        source.search(name, codec).onSuccess { save(it) }
+    override suspend fun search(query: StationQuery, page: Int): Result<StationPage> =
+        source.search(query, page).onSuccess { save(it.stations) }
 
-    override suspend fun searchSaved(name: String, codec: String?): List<Station> = try {
-        cache.getAll()
-            .map { it.station.toDomain() }
-            .filter { it.name.contains(name.trim(), ignoreCase = true) && (codec == null || it.codec == codec) }
-            .take(RadioBrowserSource.PAGE_SIZE)
+    override suspend fun searchSaved(query: StationQuery): List<Station> = try {
+        query.applyTo(cache.getAll().map { it.station.toDomain() })
     } catch (e: SQLiteException) {
         Timber.w(e, "Could not read saved stations")
         emptyList()

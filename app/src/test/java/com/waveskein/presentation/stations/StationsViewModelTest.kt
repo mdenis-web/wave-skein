@@ -2,11 +2,17 @@ package com.waveskein.presentation.stations
 
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.CatalogSettings
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFailure
+import com.waveskein.domain.model.StationFilter
+import com.waveskein.domain.model.StationPage
+import com.waveskein.domain.model.StationQuery
+import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
@@ -46,6 +52,8 @@ class StationsViewModelTest {
     private val network = NetworkMonitor { isOnline }
     private var isOnline = true
     private val now = Instant.parse("2026-12-24T12:00:00Z")
+    private val clock = Clock.fixed(now, ZoneOffset.UTC)
+    private val settings = FakeSettings()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -67,16 +75,77 @@ class StationsViewModelTest {
     }
 
     @Test
-    fun `typing sends only the last name`() = runTest(dispatcher) {
+    fun `saved sort and filter are used from the first request`() = runTest(dispatcher) {
+        val filter = StationFilter(genres = setOf("jazz"))
+        settings.settings = CatalogSettings(StationSort.RANDOM, filter)
+
         val viewModel = startViewModel()
 
-        listOf("j", "ja", "jazz").forEach {
-            viewModel.onNameChange(it)
-            advanceTimeBy(100)
-        }
+        assertEquals(listOf(StationQuery(sort = StationSort.RANDOM, filter = filter) to 0), repository.requests)
+        assertEquals(StationSort.RANDOM, viewModel.query.value.sort)
+    }
+
+    @Test
+    fun `search, sort and filter work together and only the last two are remembered`() = runTest(dispatcher) {
+        val filter = StationFilter(countryCodes = setOf("DE"))
+        val viewModel = startViewModel()
+
+        viewModel.onSearch(" jazz ")
+        viewModel.onSortChange(StationSort.BEST_QUALITY)
+        viewModel.onFilterChange(filter)
         advanceUntilIdle()
 
-        assertEquals(listOf("", "jazz"), repository.names)
+        assertEquals(StationQuery("jazz", StationSort.BEST_QUALITY, filter) to 0, repository.requests.last())
+        assertEquals(CatalogSettings(StationSort.BEST_QUALITY, filter), settings.settings)
+
+        viewModel.onReset()
+        advanceUntilIdle()
+        assertEquals(StationQuery(sort = StationSort.BEST_QUALITY), viewModel.query.value)
+    }
+
+    @Test
+    fun `next page is added without repeated stations`() = runTest(dispatcher) {
+        val next = station.copy(id = "b")
+        repository.hasMore = true
+        val viewModel = startViewModel()
+
+        repository.result = Result.success(listOf(station, next))
+        repository.hasMore = false
+        viewModel.onNextPage()
+        advanceUntilIdle()
+
+        assertEquals(StationsUiState.Loaded(listOf(station, next), pageCount = 2), viewModel.stations.value)
+        assertEquals(listOf(0, 1), repository.requests.map { it.second })
+    }
+
+    @Test
+    fun `failed next page keeps the list and can be repeated`() = runTest(dispatcher) {
+        repository.hasMore = true
+        val viewModel = startViewModel()
+
+        repository.result = Result.failure(IOException())
+        viewModel.onNextPage()
+        advanceUntilIdle()
+        assertEquals(StationsUiState.Loaded(listOf(station), nextPage = NextPage.FAILED), viewModel.stations.value)
+
+        repository.result = Result.success(emptyList())
+        repository.hasMore = false
+        viewModel.onNextPage()
+        advanceUntilIdle()
+        assertEquals(StationsUiState.Loaded(listOf(station), pageCount = 2), viewModel.stations.value)
+    }
+
+    @Test
+    fun `failure after an empty page is not shown as an empty result`() = runTest(dispatcher) {
+        repository.result = Result.success(emptyList())
+        repository.hasMore = true
+        val viewModel = startViewModel()
+
+        repository.result = Result.failure(IOException())
+        viewModel.onNextPage()
+        advanceUntilIdle()
+
+        assertEquals(StationsUiState.Failed(AppError.DIRECTORY_UNAVAILABLE), viewModel.stations.value)
     }
 
     @Test
@@ -172,13 +241,12 @@ class StationsViewModelTest {
     }
 
     private fun createViewModel() = StationsViewModel(
-        repository = repository,
+        loader = StationLoader(repository, failures, network, errors, clock),
+        settings = settings,
         favorites = favorites,
         stationFailures = failures,
         playStation = PlayStation(player, repository),
-        network = network,
-        errors = errors,
-        clock = Clock.fixed(now, ZoneOffset.UTC),
+        clock = clock,
         player = player,
     )
 
@@ -195,19 +263,30 @@ private class FakeRepository(station: Station) : StationRepository {
     var result = Result.success(listOf(station))
     var saved = emptyList<Station>()
     var delayMs = 0L
-    val names = mutableListOf<String>()
+    var hasMore = false
+    val requests = mutableListOf<Pair<StationQuery, Int>>()
     val clicks = mutableListOf<String>()
 
-    override suspend fun search(name: String, codec: String?): Result<List<Station>> {
-        names += name
+    override suspend fun search(query: StationQuery, page: Int): Result<StationPage> {
+        requests += query to page
         delay(delayMs)
-        return result
+        return result.map { StationPage(it, hasMore) }
     }
 
-    override suspend fun searchSaved(name: String, codec: String?) = saved
+    override suspend fun searchSaved(query: StationQuery) = saved
 
     override suspend fun reportClick(stationId: String) {
         clicks += stationId
+    }
+}
+
+private class FakeSettings : CatalogSettingsRepository {
+    var settings = CatalogSettings()
+
+    override suspend fun load() = settings
+
+    override suspend fun save(settings: CatalogSettings) {
+        this.settings = settings
     }
 }
 
