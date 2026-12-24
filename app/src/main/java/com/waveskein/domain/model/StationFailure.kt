@@ -3,6 +3,9 @@ package com.waveskein.domain.model
 import java.time.Duration
 import java.time.Instant
 
+/** The stations to mark, out of failures by station id. */
+fun Map<String, StationFailure>.unavailableIds(now: Instant): Set<String> = filterValues { it.isUnavailable(now) }.keys
+
 /** How many times in a row the station did not start on this device. */
 data class StationFailure(val count: Int, val lastFailure: Instant) {
     fun isUnavailable(now: Instant): Boolean = count >= FAILURES_TO_MARK && !isExpired(now)

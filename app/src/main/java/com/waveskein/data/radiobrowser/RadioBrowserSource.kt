@@ -1,12 +1,11 @@
 package com.waveskein.data.radiobrowser
 
 import com.waveskein.domain.model.Station
-import com.waveskein.domain.repository.StationRepository
 import javax.inject.Inject
 
-class RadioBrowserRepository @Inject constructor(private val api: RadioBrowserApi, private val servers: ServerPool) :
-    StationRepository {
-    override suspend fun search(name: String, codec: String?): Result<List<Station>> = servers
+/** Stations from the online directory. */
+class RadioBrowserSource @Inject constructor(private val api: RadioBrowserApi, private val servers: ServerPool) {
+    suspend fun search(name: String, codec: String?): Result<List<Station>> = servers
         .request { baseUrl ->
             api.search(
                 url = "$baseUrl/json/stations/search",
@@ -16,11 +15,11 @@ class RadioBrowserRepository @Inject constructor(private val api: RadioBrowserAp
             )
         }.map { stations -> stations.mapNotNull { it.toStation() }.distinctBy { it.id } }
 
-    override suspend fun reportClick(stationId: String) {
+    suspend fun reportClick(stationId: String) {
         servers.request { baseUrl -> api.reportClick("$baseUrl/json/url/$stationId") }
     }
 
-    private companion object {
+    companion object {
         const val PAGE_SIZE = 100
     }
 }
@@ -33,9 +32,16 @@ internal fun StationDto.toStation(): Station? {
         id = id,
         name = name.trim(),
         streamUrl = streamUrl,
+        faviconUrl = favicon.trim(),
         country = country.trim(),
+        countryCode = countryCode.trim().uppercase(),
+        languages = language.splitValues(),
+        tags = tags.splitValues(),
         codec = codec.takeUnless { it.equals("UNKNOWN", ignoreCase = true) }.orEmpty(),
         bitrateKbps = bitrate,
         isHls = hls == 1,
+        clickCount = clickCount,
     )
 }
+
+private fun String.splitValues(): List<String> = split(",").map(String::trim).filter(String::isNotEmpty).distinct()

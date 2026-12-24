@@ -29,9 +29,11 @@ class MainActivityTest {
         }
         composeRule.onNodeWithContentDescription("WaveSkein").assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.nav_radio)).assertIsSelected()
+        composeRule.onNodeWithText(context.getString(R.string.search_hint)).assertIsDisplayed()
 
         composeRule.onNodeWithText(context.getString(R.string.nav_favorites)).performClick()
 
-        composeRule.onNodeWithText(context.getString(R.string.favorites_empty)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.nav_favorites)).assertIsSelected()
+        composeRule.onNodeWithText(context.getString(R.string.search_hint)).assertDoesNotExist()
     }
 }
