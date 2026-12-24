@@ -1,0 +1,15 @@
+min_version: 2.0.0
+
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner .
+    ktlint:
+      glob: "*.{kt,kts}"
+      run: ./gradlew ktlintCheck --quiet
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: sh scripts/check-commit-message.sh {1}
