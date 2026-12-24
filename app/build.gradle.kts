@@ -87,6 +87,11 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.session)
+    constraints {
+        implementation(libs.guava) {
+            because("Media3 brings a version affected by GHSA-xxph-c9ww-hj94")
+        }
+    }
 
     implementation(libs.timber)
 
