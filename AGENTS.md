@@ -48,6 +48,16 @@ If a secret has been pushed, revoke it first. Deleting it in a later commit is n
 ./gradlew detekt ktlintCheck lintDebug testDebugUnitTest assembleDebug
 ```
 
+## Git hooks
+
+Install [lefthook](https://lefthook.dev) and [gitleaks](https://github.com/gitleaks/gitleaks), then run once:
+
+```bash
+lefthook install
+```
+
+The hooks look for secrets, run ktlint and check the commit message. CI repeats these checks. Do not bypass them with `--no-verify`.
+
 ## License
 
 The project is licensed under GPL-3.0. Add only dependencies with a compatible license, such as Apache-2.0, MIT or BSD.
