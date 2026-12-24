@@ -20,12 +20,20 @@ class LiveStreamRetryPolicy : DefaultLoadErrorHandlingPolicy() {
 
     override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorInfo): Long {
         val delay = super.getRetryDelayMsFor(loadErrorInfo)
-        return if (hasPlayed && delay != C.TIME_UNSET) delay.coerceAtLeast(MIN_RECONNECT_DELAY_MS) else delay
+        return if (hasPlayed && delay != C.TIME_UNSET) reconnectDelayMs(loadErrorInfo.errorCount) else delay
     }
 
-    private companion object {
-        const val START_ATTEMPTS = 2
-        const val RECONNECT_ATTEMPTS = 60
-        const val MIN_RECONNECT_DELAY_MS = 1_000L
+    internal companion object {
+        private const val START_ATTEMPTS = 2
+        private const val FIRST_DELAY_MS = 1_000L
+        private const val MAX_DELAY_MS = 30_000L
+        private const val MAX_DOUBLINGS = 5
+
+        /** With the growing delay it is about four minutes. */
+        const val RECONNECT_ATTEMPTS = 12
+
+        /** 1, 2, 4 seconds and so on. The first [attempt] is 1. */
+        fun reconnectDelayMs(attempt: Int): Long =
+            (FIRST_DELAY_MS shl (attempt - 1).coerceIn(0, MAX_DOUBLINGS)).coerceAtMost(MAX_DELAY_MS)
     }
 }

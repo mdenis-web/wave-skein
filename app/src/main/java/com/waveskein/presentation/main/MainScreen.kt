@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
@@ -20,7 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -38,6 +43,7 @@ import com.waveskein.core.error.ErrorCategory
 import com.waveskein.presentation.components.CriticalDialog
 import com.waveskein.presentation.components.LogoLockup
 import com.waveskein.presentation.components.Toast
+import com.waveskein.presentation.components.isLowScreen
 import com.waveskein.presentation.favorites.FavoritesScreen
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.StationsScreen
@@ -50,34 +56,72 @@ private const val ERROR_DURATION_MS = 6_000L
 /** Messages wait while [isCovered] by the splash screen, otherwise they would close unseen. */
 @Composable
 fun MainScreen(isCovered: Boolean, modifier: Modifier = Modifier, viewModel: MainViewModel = hiltViewModel()) {
-    val playback by viewModel.playback.collectAsStateWithLifecycle()
     val messages by viewModel.messages.collectAsStateWithLifecycle()
+    var isPlayerOpen by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    val toasts = if (isCovered) emptyList() else messages.toasts
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         // Blur works on Android 12 and newer, older versions only dim the screen.
-        Column(if (messages.critical != null) Modifier.blur(8.dp) else Modifier) {
-            AppBar()
-            Box(Modifier.weight(1f).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-                TabHost(navController)
+        val blur = if (messages.critical != null) Modifier.blur(8.dp) else Modifier
+        if (isLowScreen()) {
+            Row(blur) {
+                SideNav(currentRoute, onSelect = navController::openTab)
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier
+                        .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
                 ) {
-                    if (!isCovered) {
-                        messages.toasts.forEach { error ->
-                            key(error) { TimedToast(error, onDismiss = { viewModel.onDismiss(error) }) }
-                        }
-                    }
+                    TabContent(navController, toasts, viewModel::onDismiss, Modifier.weight(1f))
+                    Player(viewModel, isPlayerOpen, onOpenChange = { isPlayerOpen = it })
                 }
             }
-            if (playback.stationId != null) PlayerBar(playback, onToggle = viewModel::onTogglePlayback)
-            BottomNav(currentRoute, onSelect = navController::openTab)
+        } else {
+            Column(blur) {
+                AppBar()
+                TabContent(navController, toasts, viewModel::onDismiss, Modifier.weight(1f))
+                Player(viewModel, isPlayerOpen, onOpenChange = { isPlayerOpen = it })
+                BottomNav(currentRoute, onSelect = navController::openTab)
+            }
         }
     }
     if (!isCovered) {
         messages.critical?.let { error -> CriticalDialog(error, onDismiss = { viewModel.onDismiss(error) }) }
+    }
+}
+
+/** The small player, and the full one over it. Nothing is shown until a station is selected. */
+@Composable
+private fun Player(viewModel: MainViewModel, isOpen: Boolean, onOpenChange: (Boolean) -> Unit) {
+    val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
+    val station = playback.station
+    if (station == null) {
+        // The next station must not open the full player by itself.
+        LaunchedEffect(Unit) { onOpenChange(false) }
+        return
+    }
+    val actions = PlayerActions(viewModel::onTogglePlayback, viewModel::onStop, viewModel::onFavoriteClick)
+    PlayerBar(station, playback, actions, onOpen = { onOpenChange(true) })
+    if (isOpen) PlayerPanel(station, playback, isFavorite, actions, onDismiss = { onOpenChange(false) })
+}
+
+@Composable
+private fun TabContent(
+    navController: NavHostController,
+    toasts: List<AppError>,
+    onDismiss: (AppError) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        TabHost(navController)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            toasts.forEach { error -> key(error) { TimedToast(error, onDismiss = { onDismiss(error) }) } }
+        }
     }
 }
 

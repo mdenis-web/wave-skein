@@ -321,4 +321,6 @@ private class FakePlayer : RadioPlayer {
     }
 
     override fun togglePlayback() = Unit
+
+    override fun stop() = Unit
 }

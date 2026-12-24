@@ -7,21 +7,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,14 +67,38 @@ internal fun BottomNav(currentRoute: String?, onSelect: (Tab) -> Unit, modifier:
                 .selectableGroup(),
         ) {
             Tab.entries.forEach { tab ->
-                NavItem(tab, isSelected = tab.route == currentRoute, onClick = { onSelect(tab) })
+                NavItem(tab, isSelected = tab.route == currentRoute, onClick = { onSelect(tab) }, Modifier.weight(1f))
             }
         }
     }
 }
 
+/** Replaces the bottom menu on a low screen, where height is more valuable than width. */
 @Composable
-private fun RowScope.NavItem(tab: Tab, isSelected: Boolean, onClick: () -> Unit) {
+internal fun SideNav(currentRoute: String?, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxHeight().background(WaveSkeinTheme.colors.chromeBackground)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            modifier = Modifier
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
+                )
+                .fillMaxHeight()
+                .width(96.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 6.dp)
+                .selectableGroup(),
+        ) {
+            Tab.entries.forEach { tab ->
+                NavItem(tab, tab.route == currentRoute, onClick = { onSelect(tab) }, Modifier.fillMaxWidth())
+            }
+        }
+        VerticalDivider()
+    }
+}
+
+@Composable
+private fun NavItem(tab: Tab, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = WaveSkeinTheme.colors
     val color = if (isSelected) colors.navActive else colors.chromeText
     val highlight = if (isSelected) {
@@ -83,8 +111,7 @@ private fun RowScope.NavItem(tab: Tab, isSelected: Boolean, onClick: () -> Unit)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier
-            .weight(1f)
+        modifier = modifier
             .clip(ItemShape)
             .then(highlight)
             .selectable(isSelected, role = Role.Tab, onClick = onClick)

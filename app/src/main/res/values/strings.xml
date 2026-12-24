@@ -116,4 +116,10 @@
     <string name="genre_culture">Culture</string>
     <string name="genre_comedy">Comedy</string>
     <string name="genre_kids">Kids</string>
+    <string name="stop">Stop</string>
+    <string name="player_title">Now playing</string>
+    <string name="player_open">Open the player</string>
+    <string name="player_close">Close the player</string>
+    <string name="player_choose_other">Choose another station</string>
+    <string name="live" translatable="false">LIVE</string>
 </resources>

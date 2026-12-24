@@ -5,9 +5,11 @@ import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.FavoriteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -29,7 +31,17 @@ class MainViewModelTest {
         override fun play(station: Station) = Unit
 
         override fun togglePlayback() = Unit
+
+        override fun stop() = Unit
     }
+    private val favorites = object : FavoriteRepository {
+        override val favorites = MutableStateFlow(emptyList<Station>())
+
+        override suspend fun toggle(station: Station) {
+            favorites.value = if (station in favorites.value) emptyList() else listOf(station)
+        }
+    }
+    private val station = Station(id = "a", name = "Jazz", streamUrl = "http://a")
     private val errors = ErrorReporter()
     private var isOnline = true
 
@@ -43,7 +55,7 @@ class MainViewModelTest {
     fun `failed station shows a toast until it is closed`() = runTest(dispatcher) {
         val viewModel = createViewModel()
 
-        state.value = PlaybackState(stationId = "a", status = PlaybackState.Status.FAILED)
+        state.value = PlaybackState(station, status = PlaybackState.Status.FAILED)
         runCurrent()
         assertEquals(listOf(AppError.STATION_UNAVAILABLE), viewModel.messages.value.toasts)
 
@@ -56,7 +68,7 @@ class MainViewModelTest {
         isOnline = false
         val viewModel = createViewModel()
 
-        state.value = PlaybackState(stationId = "a", status = PlaybackState.Status.FAILED)
+        state.value = PlaybackState(station, status = PlaybackState.Status.FAILED)
         runCurrent()
 
         assertEquals(listOf(AppError.NO_CONNECTION), viewModel.messages.value.toasts)
@@ -74,5 +86,19 @@ class MainViewModelTest {
         assertEquals(null, viewModel.messages.value.critical)
     }
 
-    private fun createViewModel() = MainViewModel(player, { isOnline }, errors)
+    @Test
+    fun `current station is added to favorites`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.isFavorite.collect {} }
+        state.value = PlaybackState(station)
+        runCurrent()
+        assertEquals(false, viewModel.isFavorite.value)
+
+        viewModel.onFavoriteClick()
+        runCurrent()
+
+        assertEquals(true, viewModel.isFavorite.value)
+    }
+
+    private fun createViewModel() = MainViewModel(player, { isOnline }, favorites, errors)
 }

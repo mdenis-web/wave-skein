@@ -10,4 +10,7 @@ interface RadioPlayer {
     fun play(station: Station)
 
     fun togglePlayback()
+
+    /** Ends playback and forgets the station. */
+    fun stop()
 }
