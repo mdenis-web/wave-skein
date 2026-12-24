@@ -47,3 +47,7 @@ If a secret has been pushed, revoke it first. Deleting it in a later commit is n
 ```bash
 ./gradlew detekt ktlintCheck lintDebug testDebugUnitTest assembleDebug
 ```
+
+## License
+
+The project is licensed under GPL-3.0. Add only dependencies with a compatible license, such as Apache-2.0, MIT or BSD.
