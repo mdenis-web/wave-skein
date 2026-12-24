@@ -1,14 +1,29 @@
 <resources>
+    <string name="nav_favorites">Избранное</string>
+    <string name="nav_radio">Радио</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="tagline">РАДИО</string>
+    <string name="version">v %1$s</string>
     <string name="search_hint">Название станции</string>
     <string name="filter_all">Все</string>
     <string name="stations_empty">Станции не найдены</string>
-    <string name="stations_error">Не удалось загрузить станции. Проверьте подключение.</string>
+    <string name="favorites_empty">Здесь появятся ваши любимые станции</string>
+    <string name="station_unavailable">Недоступна</string>
     <string name="retry">Повторить</string>
     <string name="play">Слушать</string>
     <string name="pause">Пауза</string>
+    <string name="close">Закрыть</string>
     <string name="status_buffering">Подключение…</string>
     <string name="status_paused">Пауза</string>
     <string name="status_playing">В эфире</string>
     <string name="status_failed">Станция не отвечает</string>
     <string name="bitrate">%1$d кбит/с</string>
+    <string name="error_offline_title">Нет подключения</string>
+    <string name="error_offline_text">Проверьте подключение к интернету и повторите.</string>
+    <string name="error_directory_title">Не удалось загрузить станции</string>
+    <string name="error_directory_text">Каталог станций не отвечает. Повторите позже.</string>
+    <string name="error_station_title">Станция не запустилась</string>
+    <string name="error_station_text">Возможно, она не в эфире. Повторите позже или выберите другую.</string>
+    <string name="error_player_title">Плеер не запустился</string>
+    <string name="error_player_text">Закройте приложение и откройте его снова.</string>
 </resources>

@@ -9,6 +9,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.waveskein.core.error.AppError
+import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.PlaybackState.Status
 import com.waveskein.domain.model.Station
@@ -24,8 +26,10 @@ import timber.log.Timber
 
 /** Controls [PlaybackService] while the screen is visible. The service itself keeps playing without it. */
 @Singleton
-class Media3RadioPlayer @Inject constructor(@param:ApplicationContext private val context: Context) :
-    RadioPlayer,
+class Media3RadioPlayer @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val errors: ErrorReporter,
+) : RadioPlayer,
     DefaultLifecycleObserver {
     private val mutableState = MutableStateFlow(PlaybackState())
     override val state: StateFlow<PlaybackState> = mutableState.asStateFlow()
@@ -78,6 +82,7 @@ class Media3RadioPlayer @Inject constructor(@param:ApplicationContext private va
             future.get()
         } catch (e: ExecutionException) {
             Timber.e(e, "Could not connect to the playback service")
+            errors.report(AppError.PLAYER_UNAVAILABLE)
             return
         }
         controller = player

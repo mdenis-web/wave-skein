@@ -1,0 +1,138 @@
+package com.waveskein.presentation.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/** Colors that Material 3 has no role for. Gradients are listed from start to end. */
+@Immutable
+data class WaveSkeinColors(
+    val chromeBackground: Color,
+    val chromeText: Color,
+    val navActive: Color,
+    val navActiveBackground: List<Color>,
+    val navActiveInset: Color,
+    val chipActiveBackground: Color,
+    val chipActiveBorder: Color,
+    val chipActiveText: Color,
+    val gradient: List<Color>,
+    val logoGradient: List<Color>,
+    val logoLetters: Color,
+    val pulse: Color,
+    val miniPlayerBackground: Color,
+    val splashBackground: List<Color>,
+    val splashMesh: Color,
+    val info: Color,
+    val criticalBorder: Color,
+    val criticalSoft: Color,
+)
+
+val LocalWaveSkeinColors = staticCompositionLocalOf<WaveSkeinColors> { error("WaveSkeinTheme is missing") }
+
+internal val LiteWaveScheme = lightColorScheme(
+    primary = Color(0xFF1565C0),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD6E4F5),
+    onPrimaryContainer = Color(0xFF0B1E3B),
+    secondary = Color(0xFF0097A7),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFCDEFF3),
+    onSecondaryContainer = Color(0xFF0B3A5C),
+    tertiary = Color(0xFF1269B4),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFDCEBFF),
+    onTertiaryContainer = Color(0xFF0B1E3B),
+    background = Color(0xFFEAF2FB),
+    onBackground = Color(0xFF0B1E3B),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0B1E3B),
+    surfaceVariant = Color(0xFFEEF4FF),
+    onSurfaceVariant = Color(0xFF4A6288),
+    outline = Color(0xFFD6E4F5),
+    outlineVariant = Color(0xFFD6E4F5),
+    error = Color(0xFFC62828),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFFC62828),
+    scrim = Color(0xFF0B1E3B),
+    inverseSurface = Color(0xFF0B1E3B),
+    inverseOnSurface = Color(0xFFEAF2FB),
+    inversePrimary = Color(0xFF7BA8FF),
+    surfaceTint = Color(0xFF1565C0),
+)
+
+internal val DarkWaveScheme = darkColorScheme(
+    primary = Color(0xFF7BA8FF),
+    onPrimary = Color(0xFF1E1F22),
+    primaryContainer = Color(0xFF2B2D30),
+    onPrimaryContainer = Color(0xFFDFE1E5),
+    secondary = Color(0xFF4FD1B0),
+    onSecondary = Color(0xFF1E1F22),
+    secondaryContainer = Color(0xFF2B2D30),
+    onSecondaryContainer = Color(0xFFA8AEB8),
+    tertiary = Color(0xFFA8AEB8),
+    onTertiary = Color(0xFF1E1F22),
+    tertiaryContainer = Color(0xFF35373B),
+    onTertiaryContainer = Color(0xFFDFE1E5),
+    background = Color(0xFF1E1F22),
+    onBackground = Color(0xFFDFE1E5),
+    surface = Color(0xFF2B2D30),
+    onSurface = Color(0xFFDFE1E5),
+    surfaceVariant = Color(0xFF35373B),
+    onSurfaceVariant = Color(0xFFA8AEB8),
+    outline = Color(0xFF393B40),
+    outlineVariant = Color(0xFF393B40),
+    error = Color(0xFFFF6B7A),
+    onError = Color(0xFF1E1F22),
+    errorContainer = Color(0xFF3A1A1E),
+    onErrorContainer = Color(0xFFFF6B7A),
+    scrim = Color(0xFF000000),
+    inverseSurface = Color(0xFFDFE1E5),
+    inverseOnSurface = Color(0xFF1E1F22),
+    inversePrimary = Color(0xFF1565C0),
+    surfaceTint = Color(0xFF7BA8FF),
+)
+
+internal val LiteWaveColors = WaveSkeinColors(
+    chromeBackground = Color(0xFFDCE8F7),
+    chromeText = Color(0xFF0B1E3B),
+    navActive = Color(0xFF0D47A1),
+    navActiveBackground = listOf(Color(0x381565C0), Color(0x2E0097A7)),
+    navActiveInset = Color(0xB3FFFFFF),
+    chipActiveBackground = Color(0x521A8FA8),
+    chipActiveBorder = Color(0xFF1269B4),
+    chipActiveText = Color(0xFF0B3A5C),
+    gradient = listOf(Color(0xFF1565C0), Color(0xFF0097A7)),
+    logoGradient = listOf(Color(0xFF1565C0), Color(0xFF0097A7), Color(0xFF0D47A1)),
+    logoLetters = Color(0xFF0B1E3B),
+    pulse = Color(0xFF1565C0),
+    miniPlayerBackground = Color(0xFFF4F8FF),
+    splashBackground = listOf(Color(0xFFEEF5FD), Color(0xFFE3EEFA)),
+    splashMesh = Color.Transparent,
+    info = Color(0xFF1565C0),
+    criticalBorder = Color(0x8CC62828),
+    criticalSoft = Color(0x1AC62828),
+)
+
+internal val DarkWaveColors = WaveSkeinColors(
+    chromeBackground = Color(0xFF242629),
+    chromeText = Color(0xFFDFE1E5),
+    navActive = Color(0xFFA6C8FF),
+    navActiveBackground = listOf(Color(0x577BA8FF), Color(0x3D4FD1B0)),
+    navActiveInset = Color(0x33FFFFFF),
+    chipActiveBackground = Color(0x474FD1B0),
+    chipActiveBorder = Color(0xFF7BA8FF),
+    chipActiveText = Color(0xFFE6F7FF),
+    gradient = listOf(Color(0xFF7BA8FF), Color(0xFF4FD1B0)),
+    logoGradient = listOf(Color(0xFF7BA8FF), Color(0xFF4FD1B0), Color(0xFFA78BFA)),
+    logoLetters = Color(0xFFDFE1E5),
+    pulse = Color(0xFF7BA8FF),
+    miniPlayerBackground = Color(0xFF35373B),
+    splashBackground = listOf(Color(0xFF1E1F22), Color(0xFF1E1F22)),
+    splashMesh = Color(0x097BA8FF),
+    info = Color(0xFF7BA8FF),
+    criticalBorder = Color(0x8CFF6B7A),
+    criticalSoft = Color(0x24FF6B7A),
+)
