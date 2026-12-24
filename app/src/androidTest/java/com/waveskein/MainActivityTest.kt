@@ -1,12 +1,19 @@
 package com.waveskein
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.waveskein.presentation.splash.SPLASH_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+
+private const val SPLASH_TIMEOUT_MS = 10_000L
 
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
@@ -14,7 +21,17 @@ class MainActivityTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun startScreen_showsAppName() {
-        composeRule.onNodeWithText("WaveSkein").assertIsDisplayed()
+    fun tabsOpenTheirScreens() {
+        val context = composeRule.activity
+        // The splash screen does not let touches through.
+        composeRule.waitUntil(SPLASH_TIMEOUT_MS) {
+            composeRule.onAllNodesWithTag(SPLASH_TAG).fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithContentDescription("WaveSkein").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.nav_radio)).assertIsSelected()
+
+        composeRule.onNodeWithText(context.getString(R.string.nav_favorites)).performClick()
+
+        composeRule.onNodeWithText(context.getString(R.string.favorites_empty)).assertIsDisplayed()
     }
 }

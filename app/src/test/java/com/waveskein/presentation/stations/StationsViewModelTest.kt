@@ -1,7 +1,9 @@
 package com.waveskein.presentation.stations
 
+import com.waveskein.core.error.AppError
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.StationRepository
 import java.io.IOException
@@ -27,6 +29,8 @@ class StationsViewModelTest {
     private val station = Station("a", "Jazz", "http://a", "", "MP3", 128, isHls = false)
     private val repository = FakeRepository(station)
     private val player = FakePlayer()
+    private val network = NetworkMonitor { isOnline }
+    private var isOnline = true
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -38,7 +42,7 @@ class StationsViewModelTest {
     fun `failed request can be repeated`() = runTest(dispatcher) {
         repository.result = Result.failure(IOException())
         val viewModel = startViewModel()
-        assertEquals(StationsUiState.Failed, viewModel.stations.value)
+        assertEquals(StationsUiState.Failed(AppError.DIRECTORY_UNAVAILABLE), viewModel.stations.value)
 
         repository.result = Result.success(listOf(station))
         viewModel.onRetry()
@@ -71,8 +75,16 @@ class StationsViewModelTest {
         assertEquals(listOf("a"), repository.clicks)
     }
 
+    @Test
+    fun `offline failure is reported as no connection`() = runTest(dispatcher) {
+        isOnline = false
+        repository.result = Result.failure(IOException())
+
+        assertEquals(StationsUiState.Failed(AppError.NO_CONNECTION), startViewModel().stations.value)
+    }
+
     private fun TestScope.startViewModel(): StationsViewModel {
-        val viewModel = StationsViewModel(repository, player)
+        val viewModel = StationsViewModel(repository, player, network)
         backgroundScope.launch { viewModel.stations.collect {} }
         advanceTimeBy(1)
         advanceUntilIdle()

@@ -1,9 +1,11 @@
 package com.waveskein.data
 
 import com.waveskein.BuildConfig
+import com.waveskein.data.network.AndroidNetworkMonitor
 import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.data.radiobrowser.RadioBrowserApi
 import com.waveskein.data.radiobrowser.RadioBrowserRepository
+import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.StationRepository
 import dagger.Binds
@@ -31,6 +33,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun radioPlayer(implementation: Media3RadioPlayer): RadioPlayer
+
+    @Binds
+    abstract fun networkMonitor(implementation: AndroidNetworkMonitor): NetworkMonitor
 
     companion object {
         @Provides

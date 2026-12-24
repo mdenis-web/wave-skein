@@ -3,4 +3,11 @@
     <style name="Theme.WaveSkein" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <style name="Theme.WaveSkein.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <!-- No icon: the brand animation draws the logo from an empty screen. -->
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.WaveSkein</item>
+    </style>
 </resources>

@@ -2,8 +2,10 @@ package com.waveskein.presentation.stations
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waveskein.core.error.AppError
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.StationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,7 +23,7 @@ import kotlinx.coroutines.launch
 sealed interface StationsUiState {
     data object Loading : StationsUiState
 
-    data object Failed : StationsUiState
+    data class Failed(val error: AppError) : StationsUiState
 
     data class Loaded(val stations: List<Station>) : StationsUiState
 }
@@ -31,6 +33,7 @@ sealed interface StationsUiState {
 class StationsViewModel @Inject constructor(
     private val repository: StationRepository,
     private val player: RadioPlayer,
+    private val network: NetworkMonitor,
 ) : ViewModel() {
     private data class Request(
         val name: String = "",
@@ -43,13 +46,11 @@ class StationsViewModel @Inject constructor(
 
     val playback: StateFlow<PlaybackState> = player.state
 
-    val stations: StateFlow<StationsUiState> = request
-        .transformLatest { current ->
-            if (current.isTyping) delay(TYPING_DELAY_MS)
-            emit(StationsUiState.Loading)
-            val result = repository.search(current.name, current.codec)
-            emit(result.fold({ StationsUiState.Loaded(it) }, { StationsUiState.Failed }))
-        }.stateIn(viewModelScope, SharingStarted.Lazily, StationsUiState.Loading)
+    val stations: StateFlow<StationsUiState> = request.transformLatest { current ->
+        if (current.isTyping) delay(TYPING_DELAY_MS)
+        emit(StationsUiState.Loading)
+        emit(load(current))
+    }.stateIn(viewModelScope, SharingStarted.Lazily, StationsUiState.Loading)
 
     fun onNameChange(name: String) = request.update { it.copy(name = name, isTyping = true) }
 
@@ -62,7 +63,12 @@ class StationsViewModel @Inject constructor(
         viewModelScope.launch { repository.reportClick(station.id) }
     }
 
-    fun onTogglePlayback() = player.togglePlayback()
+    private suspend fun load(request: Request): StationsUiState = repository.search(request.name, request.codec).fold(
+        onSuccess = { StationsUiState.Loaded(it) },
+        onFailure = {
+            StationsUiState.Failed(if (network.isOnline()) AppError.DIRECTORY_UNAVAILABLE else AppError.NO_CONNECTION)
+        },
+    )
 
     private companion object {
         const val TYPING_DELAY_MS = 400L
