@@ -8,19 +8,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
-import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResultUtils.matchesCheck
+import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
 import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
-import com.waveskein.R
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.AppLanguage
@@ -70,7 +71,7 @@ import org.junit.runner.RunWith
 
 /**
  * Names, sizes of touch targets and contrast, checked by the Accessibility Test Framework.
- * It does not see the contrast in small dialogs, so `ContrastTest` checks the colors too.
+ * On a screen with a low density the text is blurred, and its contrast looks too low.
  */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 34)
@@ -117,8 +118,7 @@ class AccessibilityTest {
     fun recentQueries() {
         checkSearch()
         // The search button stays enabled, because an empty text cancels the search.
-        val clear = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.clear)
-        composeRule.onNodeWithText(clear).performClick()
+        composeRule.onNode(hasSetTextAction()).performTextClearance()
         composeRule.onNodeWithText("blues").assertIsDisplayed()
         checkLastWindow()
     }
@@ -138,7 +138,7 @@ class AccessibilityTest {
     fun settingsDark() = checkSettings(isDark = true)
 
     @Test
-    fun clearCache() = check(isDark = true) { ClearCacheDialog(isOnline = false, onConfirm = {}, onDismiss = {}) }
+    fun clearCache() = checkDialog(isDark = true) { ClearCacheDialog(isOnline = false, onConfirm = {}, onDismiss = {}) }
 
     @Test
     fun disclaimer() = check(isDark = false) { DisclaimerDialog(onAccept = {}, onLinkFailed = {}) }
@@ -150,7 +150,7 @@ class AccessibilityTest {
     fun message() = check(isDark = false) { Toast(AppError.STATION_UNAVAILABLE, onDismiss = {}) }
 
     @Test
-    fun criticalError() = check(isDark = true) { CriticalDialog(AppError.PLAYER_UNAVAILABLE, onDismiss = {}) }
+    fun criticalError() = checkDialog(isDark = true) { CriticalDialog(AppError.PLAYER_UNAVAILABLE, onDismiss = {}) }
 
     @Composable
     private fun Catalog() = MainLayout(
@@ -192,9 +192,19 @@ class AccessibilityTest {
         check(isDark) { SettingsScreen(viewModel = viewModel) }
     }
 
-    private fun check(isDark: Boolean, fontScale: Float = 1f, content: @Composable () -> Unit) {
+    /** The framework cannot measure the contrast in a window smaller than the screen. `ContrastTest` checks the colors. */
+    private fun checkDialog(isDark: Boolean, content: @Composable () -> Unit) =
+        check(isDark, hasContrastCheck = false, content = content)
+
+    private fun check(
+        isDark: Boolean,
+        fontScale: Float = 1f,
+        hasContrastCheck: Boolean = true,
+        content: @Composable () -> Unit,
+    ) {
         // Low contrast and small touch targets are only warnings by default.
         val validator = AccessibilityValidator().setThrowExceptionFor(AccessibilityCheckResultType.WARNING)
+        if (!hasContrastCheck) validator.setSuppressingResultMatcher(matchesCheck(TextContrastCheck::class.java))
         composeRule.enableAccessibilityChecks(validator)
         composeRule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {

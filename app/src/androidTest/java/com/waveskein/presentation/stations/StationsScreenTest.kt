@@ -13,7 +13,9 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.waveskein.R
@@ -72,6 +74,8 @@ class StationsScreenTest {
         composeRule.onNodeWithText(context.getString(R.string.filter_genre_any)).performClick()
         val genre = context.getString(R.string.genre_jazz)
         composeRule.onNode(hasSetTextAction()).performTextInput(genre)
+        // The dialog moves together with the keyboard, and a click could miss the button.
+        Espresso.closeSoftKeyboard()
         composeRule.onNode(hasText(genre) and isToggleable()).performClick()
         composeRule.onAllNodesWithText(context.getString(R.string.apply)).onLast().performClick()
         composeRule.onNodeWithText(context.getString(R.string.apply)).performClick()
@@ -104,7 +108,8 @@ class StationsScreenTest {
 
         composeRule.onNode(hasSetTextAction()).performTextInput("guit")
         composeRule.onNodeWithText("Loud Guitar").performClick()
-        composeRule.onNodeWithText(context.getString(R.string.search_action)).performClick()
+        // A small screen has no search button while the keyboard is open.
+        composeRule.onNode(hasSetTextAction()).performImeAction()
 
         composeRule.waitForIdle()
         assertEquals("Loud Guitar", searched)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,29 +47,38 @@ import kotlinx.coroutines.launch
 
 private const val PANEL_HEIGHT = 0.6f
 
-/** The shared look of the bottom panels. [footer] and [content] receive a function that closes the panel. */
+/**
+ * The shared look of the bottom panels. [footer] and [content] receive a function that closes the panel.
+ * A panel that [hasTextField] gives it the space of the footer when the keyboard leaves too little.
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PanelFrame(
     @StringRes title: Int,
     onDismiss: () -> Unit,
+    hasTextField: Boolean = false,
     footer: @Composable RowScope.(close: () -> Unit) -> Unit,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
-    val isCramped = isCrampedScreen()
     val close: () -> Unit = {
         scope.launch { state.hide() }.invokeOnCompletion { if (!state.isVisible) onDismiss() }
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
-        dragHandle = if (isCramped) null else ({ BottomSheetDefaults.DragHandle() }),
+        dragHandle = null,
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = WaveSkeinTheme.colors.sheetMask,
     ) {
+        // Only the window of the panel knows the height of the keyboard.
+        val density = LocalDensity.current
+        val keyboardHeight = with(density) { WindowInsets.ime.getBottom(density).toDp() }
+        val isCramped = isCrampedScreen(if (hasTextField) keyboardHeight else 0.dp)
+        // An empty handle in the sheet would still be a button for TalkBack.
+        if (!isCramped) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Column(Modifier.fillMaxHeight(if (isCramped) 1f else PANEL_HEIGHT)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -83,7 +94,7 @@ fun PanelFrame(
             }
             Column(Modifier.weight(1f).padding(horizontal = 20.dp)) { content(close) }
             // The keyboard has its own search button, and the text field needs this space more.
-            if (isCramped && WindowInsets.isImeVisible) return@Column
+            if (hasTextField && isCramped && WindowInsets.isImeVisible) return@Column
             HorizontalDivider()
             // The buttons go under each other when large text does not fit in one row.
             FlowRow(
