@@ -1,0 +1,6 @@
+First test release.
+
+• Search and filter internet radio stations by language, country and genre
+• Listen in the background and with the screen off
+• Save favorites, export them to a file and import them back
+• Light and dark themes, English and Russian
