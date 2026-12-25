@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and newer. Only favorites are copied: the cache and the search history stay on the device. -->
+<!-- Android 12 and newer. Favorites and settings are copied. The cache and the search history stay on the device. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="favorites.db" />
         <include domain="database" path="favorites.db-wal" />
         <include domain="database" path="favorites.db-shm" />
+        <include domain="file" path="datastore/waveskein.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="favorites.db" />
         <include domain="database" path="favorites.db-wal" />
         <include domain="database" path="favorites.db-shm" />
+        <include domain="file" path="datastore/waveskein.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

@@ -1,5 +1,6 @@
 package com.waveskein.presentation.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,9 +28,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +53,7 @@ import com.waveskein.R
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorCategory
 import com.waveskein.presentation.theme.WaveSkeinTheme
+import kotlinx.coroutines.delay
 
 private val ToastShape = RoundedCornerShape(16.dp)
 private val DialogShape = RoundedCornerShape(22.dp)
@@ -55,6 +64,9 @@ val AppError.title: Int
         AppError.NO_CONNECTION -> R.string.error_offline_title
         AppError.DIRECTORY_UNAVAILABLE -> R.string.error_directory_title
         AppError.STATION_UNAVAILABLE -> R.string.error_station_title
+        AppError.EXPORT_FAILED -> R.string.error_export_title
+        AppError.IMPORT_FAILED -> R.string.error_import_title
+        AppError.IMPORT_WRONG_FILE -> R.string.error_import_file_title
         AppError.PLAYER_UNAVAILABLE -> R.string.error_player_title
     }
 
@@ -64,15 +76,38 @@ val AppError.text: Int
         AppError.NO_CONNECTION -> R.string.error_offline_text
         AppError.DIRECTORY_UNAVAILABLE -> R.string.error_directory_text
         AppError.STATION_UNAVAILABLE -> R.string.error_station_text
+        AppError.EXPORT_FAILED -> R.string.error_export_text
+        AppError.IMPORT_FAILED -> R.string.error_import_text
+        AppError.IMPORT_WRONG_FILE -> R.string.error_import_file_text
         AppError.PLAYER_UNAVAILABLE -> R.string.error_player_text
     }
 
 /** A message that does not block the screen. */
 @Composable
 fun Toast(error: AppError, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
     val isInfo = error.category == ErrorCategory.INFO
-    val color = if (isInfo) WaveSkeinTheme.colors.info else scheme.error
+    Toast(
+        title = stringResource(error.title),
+        text = stringResource(error.text),
+        onDismiss = onDismiss,
+        modifier = modifier,
+        icon = if (isInfo) R.drawable.ic_info else R.drawable.ic_error,
+        color = if (isInfo) WaveSkeinTheme.colors.info else MaterialTheme.colorScheme.error,
+    )
+}
+
+/** The [action] is a button under the text. */
+@Composable
+fun Toast(
+    title: String,
+    text: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int = R.drawable.ic_info,
+    color: Color = WaveSkeinTheme.colors.info,
+    action: ToastAction? = null,
+) {
+    val scheme = MaterialTheme.colorScheme
     Surface(
         shape = ToastShape,
         color = scheme.surface,
@@ -83,21 +118,32 @@ fun Toast(error: AppError, onDismiss: () -> Unit, modifier: Modifier = Modifier)
         Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(color))
             Icon(
-                painter = painterResource(if (isInfo) R.drawable.ic_info else R.drawable.ic_error),
+                painter = painterResource(icon),
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier.padding(start = 12.dp).size(24.dp),
             )
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp)) {
-                Text(stringResource(error.title), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    text = stringResource(error.text),
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    color = scheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = if (action == null) 12.dp else 0.dp),
+            ) {
+                Text(title, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                if (text.isNotEmpty()) {
+                    Text(
+                        text = text,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (action != null) {
+                    TextButton(action.onClick, contentPadding = PaddingValues(end = 12.dp)) {
+                        Text(action.label, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
             IconButton(onClick = onDismiss) {
                 Icon(
@@ -108,6 +154,25 @@ fun Toast(error: AppError, onDismiss: () -> Unit, modifier: Modifier = Modifier)
                 )
             }
         }
+    }
+}
+
+class ToastAction(val label: String, val onClick: () -> Unit)
+
+/** Closes a message after [timeMs], or later when the user asked the system for more time to read and act. */
+@Composable
+fun DismissAfter(message: Any, timeMs: Long, onDismiss: () -> Unit) {
+    val dismiss by rememberUpdatedState(onDismiss)
+    val accessibility = LocalAccessibilityManager.current
+    LaunchedEffect(message) {
+        val recommendedMs = accessibility?.calculateRecommendedTimeoutMillis(
+            originalTimeoutMillis = timeMs,
+            containsIcons = true,
+            containsText = true,
+            containsControls = true,
+        )
+        delay(recommendedMs ?: timeMs)
+        dismiss()
     }
 }
 

@@ -13,7 +13,7 @@ import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.CatalogSettingsRepository
-import com.waveskein.domain.repository.FavoriteRepository
+import com.waveskein.domain.repository.FakeFavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import com.waveskein.domain.usecase.PlayStation
@@ -26,7 +26,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -47,7 +46,7 @@ class StationsViewModelTest {
     private val repository = FakeRepository(station)
     private val player = FakePlayer()
     private val failures = FakeFailures()
-    private val favorites = FakeFavorites()
+    private val favorites = FakeFavoriteRepository()
     private val errors = ErrorReporter()
     private val network = NetworkMonitor { isOnline }
     private var isOnline = true
@@ -287,20 +286,6 @@ private class FakeSettings : CatalogSettingsRepository {
 
     override suspend fun save(settings: CatalogSettings) {
         this.settings = settings
-    }
-}
-
-private class FakeFavorites : FavoriteRepository {
-    override val favorites = MutableStateFlow(emptyList<Station>())
-
-    override suspend fun toggle(station: Station) = favorites.update {
-        if (station in
-            it
-        ) {
-            it - station
-        } else {
-            it + station
-        }
     }
 }
 

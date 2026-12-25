@@ -91,6 +91,12 @@ private class FakeFavoriteDao : FavoriteDao {
 
     override fun observe() = flowOf(emptyList<FavoriteEntity>())
 
+    override suspend fun getAll() = emptyList<FavoriteEntity>()
+
+    override suspend fun find(id: String) = null
+
+    override suspend fun insertNew(favorites: List<FavoriteEntity>) = emptyList<Long>()
+
     override suspend fun insert(favorite: FavoriteEntity) = Unit
 
     override suspend fun delete(id: String) = 0

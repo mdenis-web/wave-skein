@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
+import com.waveskein.data.favoritesfile.DocumentFavoritesTransfer
 import com.waveskein.data.local.RoomFavoriteRepository
 import com.waveskein.data.local.RoomSearchHistoryRepository
 import com.waveskein.data.network.AndroidNetworkMonitor
@@ -18,6 +19,7 @@ import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
+import com.waveskein.domain.repository.FavoritesTransfer
 import com.waveskein.domain.repository.SearchHistoryRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
@@ -29,6 +31,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -40,6 +43,10 @@ internal const val USER_AGENT = "WaveSkein/${BuildConfig.VERSION_NAME} (Android;
 
 private const val CALL_TIMEOUT_SECONDS = 15L
 
+/** Data that makes sense only on this device and is not backed up. */
+@Qualifier
+annotation class DeviceOnly
+
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
@@ -48,6 +55,9 @@ abstract class DataModule {
 
     @Binds
     abstract fun favoriteRepository(implementation: RoomFavoriteRepository): FavoriteRepository
+
+    @Binds
+    abstract fun favoritesTransfer(implementation: DocumentFavoritesTransfer): FavoritesTransfer
 
     @Binds
     abstract fun catalogSettingsRepository(
@@ -70,12 +80,21 @@ abstract class DataModule {
         @Provides
         fun clock(): Clock = Clock.systemUTC()
 
+        /** The backup rules refer to the file by its name. */
         @Provides
         @Singleton
         fun preferences(@ApplicationContext context: Context): DataStore<Preferences> =
-            PreferenceDataStoreFactory.create(
-                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            ) { context.preferencesDataStoreFile("waveskein") }
+            createDataStore(context, "waveskein")
+
+        @Provides
+        @Singleton
+        @DeviceOnly
+        fun devicePreferences(@ApplicationContext context: Context): DataStore<Preferences> =
+            createDataStore(context, "device")
+
+        private fun createDataStore(context: Context, name: String) = PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        ) { context.preferencesDataStoreFile(name) }
 
         @Provides
         @Singleton
