@@ -9,10 +9,12 @@ import com.waveskein.data.local.toFields
 import com.waveskein.data.radiobrowser.FakeApi
 import com.waveskein.data.radiobrowser.RadioBrowserSource
 import com.waveskein.data.radiobrowser.ServerPool
+import com.waveskein.domain.model.HiddenStations
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
+import com.waveskein.domain.repository.FakeHiddenStationRepository
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -27,10 +29,12 @@ class CachingStationRepositoryTest {
     private val api = FakeApi()
     private val cache = FakeCache()
     private val favorites = FakeFavoriteDao()
+    private val hidden = FakeHiddenStationRepository()
     private val repository = CachingStationRepository(
         source = RadioBrowserSource(api, ServerPool(api)),
         cache = cache,
         favorites = favorites,
+        hiddenStations = hidden,
         clock = Clock.fixed(now, ZoneOffset.UTC),
     )
 
@@ -68,6 +72,17 @@ class CachingStationRepositoryTest {
         assertEquals(4, repository.searchSaved(StationQuery()).size)
     }
 
+    @Test
+    fun `hidden stations and logos are not in saved stations`() = runTest {
+        cache.rows = listOf(
+            saved(Station("a", "A", "http://a", faviconUrl = "http://a/logo")),
+            saved(Station("b", "B", "http://b", faviconUrl = "http://b/logo")),
+        )
+        hidden.hidden.value = HiddenStations(stationIds = setOf("a"), logoIds = setOf("b"))
+
+        assertEquals(listOf(Station("b", "B", "http://b")), repository.searchSaved(StationQuery()))
+    }
+
     private fun saved(station: Station, savedAt: Instant = now) =
         CachedStationEntity(station.toFields(), savedAt.toEpochMilli())
 }
@@ -84,6 +99,12 @@ private class FakeCache : CachedStationDao {
     override suspend fun deleteSavedBefore(timeMs: Long) {
         rows = rows.filter { it.savedAtMs >= timeMs }
     }
+
+    override suspend fun clear() {
+        rows = emptyList()
+    }
+
+    override suspend fun sizeBytes() = 0L
 }
 
 private class FakeFavoriteDao : FavoriteDao {

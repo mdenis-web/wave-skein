@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -44,6 +45,7 @@ import com.waveskein.presentation.components.DismissAfter
 import com.waveskein.presentation.components.LogoLockup
 import com.waveskein.presentation.components.Toast
 import com.waveskein.presentation.components.isLowScreen
+import com.waveskein.presentation.disclaimer.DisclaimerDialog
 import com.waveskein.presentation.favorites.FavoritesScreen
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.StationsScreen
@@ -59,11 +61,17 @@ fun MainScreen(isCovered: Boolean, modifier: Modifier = Modifier, viewModel: Mai
     var isPlayerOpen by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    val toasts = if (isCovered) emptyList() else messages.toasts
+    val isDisclaimerAccepted by viewModel.isDisclaimerAccepted.collectAsStateWithLifecycle()
+    val isReady = !isCovered && isDisclaimerAccepted == true
+    val toasts = if (isReady) messages.toasts else emptyList()
+    LifecycleStartEffect(Unit) {
+        viewModel.onStart()
+        onStopOrDispose {}
+    }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         // Blur works on Android 12 and newer, older versions only dim the screen.
-        val blur = if (messages.critical != null) Modifier.blur(8.dp) else Modifier
+        val blur = if (messages.critical != null || isDisclaimerAccepted == false) Modifier.blur(8.dp) else Modifier
         if (isLowScreen()) {
             Row(blur) {
                 SideNav(currentRoute, onSelect = navController::openTab)
@@ -85,7 +93,10 @@ fun MainScreen(isCovered: Boolean, modifier: Modifier = Modifier, viewModel: Mai
             }
         }
     }
-    if (!isCovered) {
+    if (!isCovered && isDisclaimerAccepted == false) {
+        DisclaimerDialog(onAccept = viewModel::onDisclaimerAccept, onLinkFailed = viewModel::onLinkFailed)
+    }
+    if (isReady) {
         messages.critical?.let { error -> CriticalDialog(error, onDismiss = { viewModel.onDismiss(error) }) }
     }
 }

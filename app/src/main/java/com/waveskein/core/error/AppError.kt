@@ -18,5 +18,7 @@ enum class AppError(val category: ErrorCategory) {
     EXPORT_FAILED(ErrorCategory.ERROR),
     IMPORT_FAILED(ErrorCategory.ERROR),
     IMPORT_WRONG_FILE(ErrorCategory.ERROR),
+    STATION_HIDDEN(ErrorCategory.INFO),
+    NO_APP_FOR_LINK(ErrorCategory.ERROR),
     PLAYER_UNAVAILABLE(ErrorCategory.CRITICAL),
 }

@@ -9,6 +9,7 @@ import com.waveskein.data.local.FavoritesDatabase
 import com.waveskein.data.local.RoomFavoriteRepository
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.repository.ImportResult
+import com.waveskein.domain.repository.NoHiddenStations
 import com.waveskein.domain.repository.WrongFileException
 import java.io.File
 import java.io.IOException
@@ -25,7 +26,7 @@ import org.junit.runner.RunWith
 class DocumentFavoritesTransferTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val database = Room.inMemoryDatabaseBuilder(context, FavoritesDatabase::class.java).build()
-    private val favorites = RoomFavoriteRepository(database.favorites(), Clock.systemUTC())
+    private val favorites = RoomFavoriteRepository(database.favorites(), Clock.systemUTC(), NoHiddenStations)
     private val transfer = DocumentFavoritesTransfer(context, favorites, Clock.systemUTC())
     private val file = File(context.cacheDir, "favorites-test.json")
     private val uri = file.toUri().toString()

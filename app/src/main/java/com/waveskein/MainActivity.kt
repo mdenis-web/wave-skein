@@ -1,20 +1,29 @@
 package com.waveskein
 
+import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.waveskein.data.appearance.withAppLanguage
 import com.waveskein.data.playback.Media3RadioPlayer
+import com.waveskein.domain.model.AppTheme
+import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.presentation.main.MainScreen
 import com.waveskein.presentation.splash.SplashScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
@@ -28,6 +37,11 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var radioPlayer: Media3RadioPlayer
 
+    @Inject
+    lateinit var appearance: AppearanceRepository
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -36,7 +50,14 @@ class MainActivity : ComponentActivity() {
         val isColdStart = isFirstStart
         isFirstStart = false
         setContent {
-            WaveSkeinTheme {
+            val theme by appearance.theme.collectAsStateWithLifecycle()
+            val isDark = when (theme) {
+                AppTheme.SYSTEM -> isSystemInDarkTheme()
+                AppTheme.LIGHT -> false
+                AppTheme.DARK -> true
+            }
+            LaunchedEffect(isDark) { showSystemBars(isDark) }
+            WaveSkeinTheme(isDark) {
                 var isSplashVisible by rememberSaveable { mutableStateOf(isColdStart) }
                 Box {
                     MainScreen(isCovered = isSplashVisible)
@@ -50,6 +71,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** The icons of the system bars follow the theme of the app, which may differ from the system one. */
+    private fun showSystemBars(isDark: Boolean) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     private companion object {

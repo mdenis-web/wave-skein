@@ -158,7 +158,6 @@ private fun Header(onExport: () -> Unit, onImport: () -> Unit) {
             DropdownMenu(
                 expanded = isMenuOpen,
                 onDismissRequest = close,
-                containerColor = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 DropdownMenuItem(

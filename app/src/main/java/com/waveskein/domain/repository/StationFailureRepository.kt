@@ -11,4 +11,6 @@ interface StationFailureRepository {
     suspend fun recordFailure(stationId: String)
 
     suspend fun recordSuccess(stationId: String)
+
+    suspend fun clear()
 }

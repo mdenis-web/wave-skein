@@ -1,6 +1,7 @@
 package com.waveskein.data.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -24,6 +25,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.waveskein.MainActivity
 import com.waveskein.R
 import com.waveskein.data.USER_AGENT
+import com.waveskein.data.appearance.withAppLanguage
 import com.waveskein.data.network.AndroidNetworkMonitor
 import com.waveskein.domain.repository.StationFailureRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -45,6 +47,8 @@ class PlaybackService : MediaSessionService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var session: MediaSession? = null
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
 
     override fun onCreate() {
         super.onCreate()

@@ -2,10 +2,14 @@ package com.waveskein.presentation.main
 
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.HiddenStations
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.DisclaimerRepository
+import com.waveskein.domain.repository.FakeErrorLogRepository
 import com.waveskein.domain.repository.FakeFavoriteRepository
+import com.waveskein.domain.repository.FakeHiddenStationRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,11 +36,22 @@ class MainViewModelTest {
 
         override fun togglePlayback() = Unit
 
-        override fun stop() = Unit
+        override fun stop() {
+            state.value = PlaybackState()
+        }
     }
     private val favorites = FakeFavoriteRepository()
     private val station = Station(id = "a", name = "Jazz", streamUrl = "http://a")
     private val errors = ErrorReporter()
+    private val hidden = FakeHiddenStationRepository()
+    private val errorLog = FakeErrorLogRepository()
+    private val disclaimer = object : DisclaimerRepository {
+        override val isAccepted = MutableStateFlow(false)
+
+        override suspend fun accept() {
+            isAccepted.value = true
+        }
+    }
     private var isOnline = true
 
     @Before
@@ -94,5 +109,46 @@ class MainViewModelTest {
         assertEquals(true, viewModel.isFavorite.value)
     }
 
-    private fun createViewModel() = MainViewModel(player, { isOnline }, favorites, errors)
+    @Test
+    fun `playing station stops when it becomes hidden`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        state.value = PlaybackState(station)
+        runCurrent()
+
+        hidden.hidden.value = HiddenStations(stationIds = setOf("a"))
+        runCurrent()
+
+        assertEquals(null, state.value.station)
+        assertEquals(listOf(AppError.STATION_HIDDEN), viewModel.messages.value.toasts)
+    }
+
+    @Test
+    fun `errors are logged and only a station error has the station id`() = runTest(dispatcher) {
+        createViewModel()
+
+        state.value = PlaybackState(station, status = PlaybackState.Status.FAILED)
+        runCurrent()
+        errors.report(AppError.EXPORT_FAILED)
+        runCurrent()
+
+        assertEquals(
+            listOf("EXPORT_FAILED" to null, "STATION_UNAVAILABLE" to "a"),
+            errorLog.records.map { it.type to it.stationId },
+        )
+    }
+
+    @Test
+    fun `disclaimer is closed after consent`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        assertEquals(null, viewModel.isDisclaimerAccepted.value)
+        runCurrent()
+        assertEquals(false, viewModel.isDisclaimerAccepted.value)
+
+        viewModel.onDisclaimerAccept()
+        runCurrent()
+
+        assertEquals(true, viewModel.isDisclaimerAccepted.value)
+    }
+
+    private fun createViewModel() = MainViewModel(player, { isOnline }, favorites, disclaimer, hidden, errorLog, errors)
 }

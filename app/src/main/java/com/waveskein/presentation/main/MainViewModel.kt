@@ -8,7 +8,10 @@ import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.DisclaimerRepository
+import com.waveskein.domain.repository.ErrorLogRepository
 import com.waveskein.domain.repository.FavoriteRepository
+import com.waveskein.domain.repository.HiddenStationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -31,9 +35,18 @@ class MainViewModel @Inject constructor(
     private val player: RadioPlayer,
     private val network: NetworkMonitor,
     private val favorites: FavoriteRepository,
-    errors: ErrorReporter,
+    private val disclaimer: DisclaimerRepository,
+    private val hiddenStations: HiddenStationRepository,
+    private val errorLog: ErrorLogRepository,
+    private val errors: ErrorReporter,
 ) : ViewModel() {
-    val playback: StateFlow<PlaybackState> = player.state
+    val playback: StateFlow<PlaybackState> = combine(player.state, hiddenStations.hidden) { playback, hidden ->
+        playback.copy(station = playback.station?.let(hidden::withoutHiddenLogo))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, player.state.value)
+
+    /** Null until it is known. */
+    val isDisclaimerAccepted: StateFlow<Boolean?> =
+        disclaimer.isAccepted.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val isFavorite: StateFlow<Boolean> = combine(player.state, favorites.favorites) { playback, saved ->
         saved.any { it.id == playback.stationId }
@@ -51,7 +64,27 @@ class MainViewModel @Inject constructor(
                 .filter { (_, status) -> status == PlaybackState.Status.FAILED }
                 .collect { show(if (network.isOnline()) AppError.STATION_UNAVAILABLE else AppError.NO_CONNECTION) }
         }
+        viewModelScope.launch {
+            combine(player.state, hiddenStations.hidden) { playback, hidden ->
+                playback.stationId?.takeIf { it in hidden.stationIds }
+            }.distinctUntilChanged().filterNotNull().collect {
+                player.stop()
+                show(AppError.STATION_HIDDEN)
+            }
+        }
     }
+
+    /** The app comes to the screen. */
+    fun onStart() {
+        viewModelScope.launch { hiddenStations.refreshIfOld() }
+    }
+
+    fun onDisclaimerAccept() {
+        viewModelScope.launch { disclaimer.accept() }
+    }
+
+    /** The device has no app that can open a link. */
+    fun onLinkFailed() = errors.report(AppError.NO_APP_FOR_LINK)
 
     fun onTogglePlayback() = player.togglePlayback()
 
@@ -67,6 +100,8 @@ class MainViewModel @Inject constructor(
     }
 
     private fun show(error: AppError) {
+        val stationId = player.state.value.stationId.takeIf { error == AppError.STATION_UNAVAILABLE }
+        viewModelScope.launch { errorLog.add(error.name, stationId) }
         if (error.category == ErrorCategory.CRITICAL) {
             mutableMessages.update { it.copy(critical = error) }
             return
