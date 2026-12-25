@@ -14,7 +14,7 @@ This policy explains what data is used by WaveSkein, an Android app that provide
 
 ## In short
 
-- There is no registration, no advertising, and no analytics service in the app.
+- There is no registration and no analytics service in the app.
 - We do not run a server that collects data about you.
 - Your favorites, settings, and search history are stored on your device.
 - The app connects to directory and radio station servers. Like any website, they can see your IP address.
