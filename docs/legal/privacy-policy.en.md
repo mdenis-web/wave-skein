@@ -18,7 +18,7 @@ This policy explains what data is used by WaveSkein, an Android app that provide
 - We do not run a server that collects data about you.
 - Your favorites, settings, and search history are stored on your device.
 - The app connects to directory and radio station servers. Like any website, they can see your IP address.
-- We receive data only if you email us, and as anonymized crash statistics from Google Play.
+- We receive data only if you email us, and as anonymized statistics from Google Play or GitHub, wherever you downloaded the app.
 
 ## 1. Data on your device
 
@@ -61,7 +61,9 @@ These servers belong to third parties and operate under their own rules. We do n
 
 **Error report.** The “Send an error report” button creates a draft email containing the app version, device model, Android version, and recent errors. The error log may include identifiers of stations that failed to play. You see the full text and can edit it or choose not to send it.
 
-**Google Play statistics.** If you have allowed Android to send diagnostic data, Google shows the developer information about crashes, device models, and performance. It does not allow us to find out who you are.
+**Google Play statistics.** If you installed the app from Google Play and have allowed Android to send diagnostic data, Google shows the developer information about crashes, device models, and performance. It does not allow us to find out who you are.
+
+**Downloads from GitHub.** If you downloaded the app from the [releases page](https://github.com/mdenis-web/wave-skein/releases), GitHub shows us anonymized statistics, such as the number of downloads and page visits. What GitHub learns about its visitors is described in [its privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## 4. What we do not do
 
