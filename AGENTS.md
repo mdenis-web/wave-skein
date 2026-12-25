@@ -28,7 +28,7 @@ AI agents commit and push only when the user explicitly asks.
 ## Language
 
 Everything in Git is in English: documents, code, comments, commit messages, pull requests.
-The only exception is content that makes the app multilingual, such as `values-ru/` and tests for it.
+The only exceptions are content that makes the app multilingual, such as `values-ru/` and tests for it, and the Russian pages in `docs/`.
 
 ## The repository is public
 
@@ -39,6 +39,24 @@ Never commit:
 - IDE settings, build output, logs, personal data.
 
 If a secret has been pushed, revoke it first. Deleting it in a later commit is not enough.
+
+## Legal documents
+
+`docs/legal/` holds the published terms of use, privacy policy and copyright policy. They must always describe what the app really does.
+
+Check them, and the disclaimer in string resources, in every change that affects:
+
+- data the app stores, backs up, exports or sends;
+- servers it connects to, permissions, or libraries that collect data;
+- the error report, hiding stations, the age mark, or names of buttons that the documents mention;
+- features the documents describe or rule out, such as recording, accounts, ads, analytics or payments.
+
+When a document needs a change:
+
+- edit the English and Russian versions together, in the same pull request as the code;
+- update the effective date in both;
+- if the change needs a new consent, raise `TEXT_VERSION` in `DataStoreDisclaimerRepository`;
+- say in the pull request what changed in the documents, so that the owner can review the wording.
 
 ## Architecture
 
