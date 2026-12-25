@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -22,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.waveskein.R
 import com.waveskein.presentation.components.CONTACT_EMAIL
 import com.waveskein.presentation.components.LinkedText
+import com.waveskein.presentation.components.MailConsentDialog
 import com.waveskein.presentation.components.openPage
 import com.waveskein.presentation.components.writeEmail
 
@@ -38,6 +43,7 @@ enum class LegalDocument(@param:StringRes val title: Int, @param:StringRes val u
 internal fun DisclaimerText(onOpenLicenses: () -> Unit, onLinkFailed: () -> Unit) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    var isConsentOpen by rememberSaveable { mutableStateOf(false) }
     Text(stringResource(R.string.disclaimer_intro), style = BodyStyle, color = scheme.onSurface)
     Text(
         text = stringResource(R.string.disclaimer_age),
@@ -51,7 +57,7 @@ internal fun DisclaimerText(onOpenLicenses: () -> Unit, onLinkFailed: () -> Unit
     LinkedText(
         text = stringResource(R.string.disclaimer_removal_body, CONTACT_EMAIL),
         link = CONTACT_EMAIL,
-        onClick = { if (!context.writeEmail()) onLinkFailed() },
+        onClick = { isConsentOpen = true },
         style = BodyStyle,
         color = scheme.onSurfaceVariant,
     )
@@ -64,6 +70,13 @@ internal fun DisclaimerText(onOpenLicenses: () -> Unit, onLinkFailed: () -> Unit
         LinkRow(document.title) { if (!context.openPage(url)) onLinkFailed() }
     }
     LinkRow(R.string.licenses_title, onOpenLicenses)
+    if (isConsentOpen) {
+        MailConsentDialog(
+            onAgree = { if (!context.writeEmail()) onLinkFailed() },
+            onLinkFailed = onLinkFailed,
+            onDismiss = { isConsentOpen = false },
+        )
+    }
 }
 
 @Composable

@@ -57,6 +57,8 @@ These servers belong to third parties and operate under their own rules. We do n
 
 **Emails.** If you write to waveskein@gmail.com, we receive your address and the contents of your message. The mailbox is provided by Google. We use emails only to reply to you, fix an error, or handle a rights holder's request.
 
+**Consent.** Before opening an email, the app asks for your consent to the processing of your address and the contents of your emails. Without it, the app does not open the email, and everything else keeps working. A line stating that consent was given is added at the end of the draft. The app itself sends us nothing.
+
 **Error report.** The “Send an error report” button creates a draft email containing the app version, device model, Android version, and recent errors. The error log may include identifiers of stations that failed to play. You see the full text and can edit it or choose not to send it.
 
 **Google Play statistics.** If you have allowed Android to send diagnostic data, Google shows the developer information about crashes, device models, and performance. It does not allow us to find out who you are.
@@ -86,15 +88,21 @@ App data is protected by Android and is not accessible to other apps on a standa
 
 ## 8. Your rights
 
-Depending on the law of your country, you may request access to your data, its correction or deletion, object to its processing, and file a complaint with a supervisory authority. In practice this applies only to correspondence, as we hold no other data about you. We process emails because you contacted us and we need to respond.
+Depending on the law of your country, you may request access to your data, its correction or deletion, object to its processing, and file a complaint with a supervisory authority. In practice this applies only to correspondence, as we hold no other data about you.
+
+We process emails written from the app on the basis of your consent. If you wrote to us directly, the basis is different: you contacted us and we need to respond.
+
+You can withdraw your consent at any time by writing to waveskein@gmail.com. We will stop the processing and delete the correspondence within 30 days unless the law requires us to keep it. Withdrawal does not make the earlier processing unlawful.
 
 ## 9. Children
 
 The app is intended for users aged 18 and over, and we do not knowingly collect children's data. You confirm your age yourself when you first open the app. We do not ask for your date of birth or identity documents, and the confirmation is stored only on your device. If a child has sent us personal data, contact us and we will delete it.
 
-## 10. Changes
+## 10. Changes and language
 
 If this policy changes, we will update this page and the date above. We will announce significant changes in the app.
+
+The original text is in Russian. The English translation is provided for convenience. If they differ, the Russian text applies, unless mandatory rules of your country of residence require otherwise.
 
 ## 11. Contact
 

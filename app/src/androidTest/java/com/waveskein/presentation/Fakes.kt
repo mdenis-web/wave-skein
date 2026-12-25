@@ -1,5 +1,8 @@
 package com.waveskein.presentation
 
+import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.AppLanguage
+import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.model.CatalogSettings
 import com.waveskein.domain.model.Favorite
 import com.waveskein.domain.model.HiddenStations
@@ -9,12 +12,17 @@ import com.waveskein.domain.model.StationFailure
 import com.waveskein.domain.model.StationPage
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.AppearanceRepository
+import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.CatalogSettingsRepository
+import com.waveskein.domain.repository.ErrorLogRepository
+import com.waveskein.domain.repository.ErrorRecord
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.HiddenStationRepository
 import com.waveskein.domain.repository.SearchHistoryRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
+import com.waveskein.presentation.settings.SettingsViewModel
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -95,4 +103,35 @@ class FakePlayer : RadioPlayer {
     override fun togglePlayback() = Unit
 
     override fun stop() = Unit
+}
+
+fun fakeSettings() = SettingsViewModel(
+    appearance = NoAppearance,
+    cache = NoCache,
+    history = FakeHistory("jazz"),
+    errorLog = NoErrors,
+    network = { true },
+    errors = ErrorReporter(),
+)
+
+private object NoAppearance : AppearanceRepository {
+    override val theme = MutableStateFlow(AppTheme.SYSTEM)
+
+    override fun setTheme(theme: AppTheme) = Unit
+
+    override fun language() = AppLanguage.SYSTEM
+
+    override fun setLanguage(language: AppLanguage) = Unit
+}
+
+private object NoCache : CacheRepository {
+    override suspend fun sizeBytes() = 100L
+
+    override suspend fun clear() = Unit
+}
+
+private object NoErrors : ErrorLogRepository {
+    override suspend fun getAll() = emptyList<ErrorRecord>()
+
+    override suspend fun add(type: String, stationId: String?) = Unit
 }

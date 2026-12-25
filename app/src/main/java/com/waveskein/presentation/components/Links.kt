@@ -17,6 +17,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.core.net.toUri
+import com.waveskein.R
 import timber.log.Timber
 
 const val CONTACT_EMAIL = "waveskein@gmail.com"
@@ -25,13 +26,15 @@ const val SOURCE_CODE_URL = "https://github.com/mdenis-web/wave-skein"
 /** Returns false when the device has no suitable app. */
 fun Context.openPage(url: String): Boolean = open(Intent(Intent.ACTION_VIEW, url.toUri()))
 
-/** Opens a draft that the user sends. Returns false when the device has no mail app. */
-fun Context.writeEmail(subject: String = "", body: String = ""): Boolean {
+/**
+ * Opens a draft that the user sends. Returns false when the device has no mail app.
+ * Call it only after [MailConsentDialog], because the letter says that the consent is given.
+ */
+fun Context.writeEmail(subject: String = "", body: String = getString(R.string.consent_mark)): Boolean {
     val fields = listOf("subject" to subject, "body" to body)
         .filter { (_, value) -> value.isNotEmpty() }
         .joinToString("&") { (name, value) -> "$name=${Uri.encode(value)}" }
-    val address = if (fields.isEmpty()) CONTACT_EMAIL else "$CONTACT_EMAIL?$fields"
-    return open(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()))
+    return open(Intent(Intent.ACTION_SENDTO, "mailto:$CONTACT_EMAIL?$fields".toUri()))
 }
 
 private fun Context.open(intent: Intent): Boolean = try {

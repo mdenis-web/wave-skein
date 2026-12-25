@@ -205,6 +205,10 @@
     <string name="settings_contact">Write to us</string>
     <string name="settings_report">Send an error report</string>
     <string name="settings_report_text">Opens a letter with the app version, device model and last errors. You see the whole text and send it yourself.</string>
+    <string name="consent_title">Consent to data processing</string>
+    <string name="consent_text">By tapping “Agree and continue”, you allow the developer, Denis Mironenko, to process your email address and the contents of your letters in order to reply to you and handle your request. The letters are stored in Google mail. If you do not send the letter, we receive nothing.\n\nYou can withdraw the consent by writing to %1$s. Purposes, storage periods and your rights: Privacy Policy.</string>
+    <string name="consent_agree">Agree and continue</string>
+    <string name="consent_mark">\n\n\nConsent to data processing was given in the WaveSkein app.</string>
     <string name="report_subject">WaveSkein error report</string>
     <string name="report_body">What happened:\n\n\n\nApp: %1$s\nDevice: %2$s\nAndroid: %3$s\n\nLast errors:\n%4$s</string>
     <string name="report_no_errors">none</string>

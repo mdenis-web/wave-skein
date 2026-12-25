@@ -17,7 +17,7 @@ fun Context.errorReport(errors: List<ErrorRecord>): String = getString(
     "${Build.MANUFACTURER} ${Build.MODEL}",
     "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
     errors.toReportLines().ifEmpty { getString(R.string.report_no_errors) },
-)
+) + getString(R.string.consent_mark)
 
 internal fun List<ErrorRecord>.toReportLines(): String = joinToString("\n") { error ->
     listOfNotNull(TimeFormat.format(error.time), error.type, error.stationId).joinToString(" ")

@@ -207,6 +207,10 @@
     <string name="settings_contact">Написать нам</string>
     <string name="settings_report">Отправить отчёт об ошибке</string>
     <string name="settings_report_text">Откроется письмо с версией приложения, моделью устройства и последними ошибками. Вы видите весь текст и отправляете его сами.</string>
+    <string name="consent_title">Согласие на обработку данных</string>
+    <string name="consent_text">Нажимая «Даю согласие», вы разрешаете разработчику (Денис Мироненко) обрабатывать ваш адрес электронной почты и содержание писем, чтобы ответить вам и рассмотреть обращение. Письма хранятся в почте Google. Если вы не отправите письмо, мы ничего не получим.\n\nСогласие можно отозвать письмом на %1$s. Цели, сроки хранения и ваши права: Политика конфиденциальности.</string>
+    <string name="consent_agree">Даю согласие</string>
+    <string name="consent_mark">\n\n\nСогласие на обработку данных дано в приложении WaveSkein.</string>
     <string name="report_subject">Отчёт об ошибке WaveSkein</string>
     <string name="report_body">Что случилось:\n\n\n\nПриложение: %1$s\nУстройство: %2$s\nAndroid: %3$s\n\nПоследние ошибки:\n%4$s</string>
     <string name="report_no_errors">нет</string>
