@@ -1,10 +1,12 @@
 package com.waveskein.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
@@ -198,7 +200,14 @@ class AccessibilityTest {
         composeRule.enableAccessibilityChecks(validator)
         composeRule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
-                WaveSkeinTheme(isDark) { Surface(color = MaterialTheme.colorScheme.background, content = content) }
+                WaveSkeinTheme(isDark) {
+                    // The app never draws text under the system buttons, and their background would spoil the contrast.
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        modifier = Modifier.safeDrawingPadding(),
+                        content = content,
+                    )
+                }
             }
         }
         checkLastWindow()
