@@ -51,8 +51,12 @@ jobs:
           pre-emulator-launch-script: |
             sed -i 's/^target=android-0$/target=android-${{ matrix.api-level }}/' "$ANDROID_AVD_HOME/test.ini"
             grep '^target=android-${{ matrix.api-level }}$' "$ANDROID_AVD_HOME/test.ini"
-          # The test report does not say why the system itself crashed, so keep the device log.
-          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b all > device-log.txt; exit 1; }
+          # The default screen is 320x640 at the lowest density, and blurred text fails the contrast checks. Keep the
+          # small size and make it sharp. The report does not say why the system itself crashed, so keep the device log.
+          script: |
+            adb shell wm size 640x1280
+            adb shell wm density 320
+            ./gradlew connectedDebugAndroidTest || { adb logcat -d -b all > device-log.txt; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

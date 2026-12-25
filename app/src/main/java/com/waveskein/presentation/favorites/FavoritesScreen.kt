@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -45,12 +44,11 @@ import com.waveskein.domain.repository.ImportResult
 import com.waveskein.presentation.components.CenteredMessage
 import com.waveskein.presentation.components.DismissAfter
 import com.waveskein.presentation.components.StationCard
+import com.waveskein.presentation.components.StationColumns
 import com.waveskein.presentation.components.Toast
 import com.waveskein.presentation.components.ToastAction
 import com.waveskein.presentation.stations.rememberNotificationPermissionRequest
 
-/** Narrower cards would cut most station names. */
-private val MIN_CARD_WIDTH = 340.dp
 private val MAX_NOTICE_WIDTH = 560.dp
 private const val NOTICE_MS = 6_000L
 
@@ -119,7 +117,7 @@ fun FavoritesContent(
 @Composable
 private fun FavoritesGrid(state: FavoritesUiState.Loaded, currentId: String?, actions: FavoritesActions) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(MIN_CARD_WIDTH),
+        columns = StationColumns,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),

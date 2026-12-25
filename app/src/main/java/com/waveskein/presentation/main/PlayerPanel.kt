@@ -148,7 +148,7 @@ private fun StationInfo(
         modifier = modifier.fillMaxWidth(),
     ) {
         Text(station.name, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        PlayerStatus(playback, fontSize = 15.sp)
+        PlayerStatus(playback, fontSize = 15.sp, isOneLine = false, isSpoken = true)
         Text(
             text = stationDetails(station),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -68,7 +68,7 @@ fun OptionPicker(
     Dialog(onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.widthIn(max = 360.dp).heightIn(max = 640.dp),
         ) {
             Column(Modifier.padding(top = 18.dp, bottom = 10.dp)) {

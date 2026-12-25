@@ -72,6 +72,36 @@ ktlint {
     version = libs.versions.ktlint
 }
 
+kover {
+    reports {
+        filters {
+            excludes {
+                // Generated code.
+                classes(
+                    "*_Impl*",
+                    "*_Factory*",
+                    "*_MembersInjector",
+                    "*_HiltModules*",
+                    "*_GeneratedInjector",
+                    "*.Hilt_*",
+                    "*.BuildConfig",
+                    "*.ComposableSingletons*",
+                    "hilt_aggregated_deps.*",
+                    "dagger.hilt.internal.*",
+                )
+                annotatedBy("dagger.Module")
+                // Screens are checked on a device, and those tests are not counted here.
+                classes(
+                    "com.waveskein.presentation.*Kt",
+                    "com.waveskein.presentation.*Kt$*",
+                    "com.waveskein.MainActivity*",
+                )
+            }
+        }
+        verify.rule { minBound(50) }
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
@@ -120,6 +150,7 @@ dependencies {
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4.accessibility)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.kotlinx.coroutines.test)

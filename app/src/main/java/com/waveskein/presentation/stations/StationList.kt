@@ -13,17 +13,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -34,23 +31,26 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import com.waveskein.R
 import com.waveskein.domain.model.Station
 import com.waveskein.presentation.components.StationCard
+import com.waveskein.presentation.components.StationColumns
 import kotlinx.coroutines.flow.first
 
-/** How many rows before the end the next page is requested. */
-private const val PRELOAD_ROWS = 10
-private const val PLACEHOLDER_COUNT = 8
+/** How many cards before the end the next page is requested. */
+private const val PRELOAD_CARDS = 20
+private const val PLACEHOLDER_COUNT = 24
 private const val PULSE_MS = 900
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,22 +60,24 @@ fun StationList(
     isRefreshing: Boolean,
     currentId: String?,
     actions: StationListActions,
-    listState: LazyListState,
+    gridState: LazyGridState,
 ) {
     if (state.nextPage == NextPage.LOADING) {
         // A refresh starts again from the first page, and the page count may stay the same.
         LaunchedEffect(state.pageCount, isRefreshing) {
-            snapshotFlow { listState.layoutInfo }.first { layout ->
+            snapshotFlow { gridState.layoutInfo }.first { layout ->
                 val last = layout.visibleItemsInfo.lastOrNull()?.index ?: 0
-                last >= layout.totalItemsCount - PRELOAD_ROWS
+                last >= layout.totalItemsCount - PRELOAD_CARDS
             }
             actions.onNextPage()
         }
     }
     PullToRefreshBox(isRefreshing, actions.onRefresh) {
-        LazyColumn(
-            state = listState,
+        LazyVerticalGrid(
+            columns = StationColumns,
+            state = gridState,
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -90,7 +92,9 @@ fun StationList(
                 )
             }
             if (state.nextPage != NextPage.NONE) {
-                item { NextPageRow(isFailed = state.nextPage == NextPage.FAILED, onRetry = actions.onNextPage) }
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    NextPageRow(isFailed = state.nextPage == NextPage.FAILED, onRetry = actions.onNextPage)
+                }
             }
         }
     }
@@ -126,27 +130,33 @@ fun LoadingStations(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse),
         label = "alpha",
     )
-    Column(
+    LazyVerticalGrid(
+        columns = StationColumns,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState(), enabled = false)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
-            .clearAndSetSemantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        userScrollEnabled = false,
+        modifier = modifier.fillMaxSize().clearAndSetSemantics {
+            contentDescription = label
+            liveRegion = LiveRegionMode.Polite
+        },
     ) {
-        repeat(PLACEHOLDER_COUNT) {
-            Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(10.dp).graphicsLayer { this.alpha = alpha },
-                ) {
-                    Box(Modifier.size(52.dp).background(color, RoundedCornerShape(12.dp)))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Box(Modifier.size(width = 170.dp, height = 14.dp).background(color, CircleShape))
-                        Box(Modifier.size(width = 110.dp, height = 10.dp).background(color, CircleShape))
-                    }
-                }
+        items(PLACEHOLDER_COUNT) { Placeholder(color, alpha = { alpha }) }
+    }
+}
+
+@Composable
+private fun Placeholder(color: Color, alpha: () -> Float) {
+    Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(10.dp).graphicsLayer { this.alpha = alpha() },
+        ) {
+            Box(Modifier.size(52.dp).background(color, RoundedCornerShape(12.dp)))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(width = 170.dp, height = 14.dp).background(color, CircleShape))
+                Box(Modifier.size(width = 110.dp, height = 10.dp).background(color, CircleShape))
             }
         }
     }
