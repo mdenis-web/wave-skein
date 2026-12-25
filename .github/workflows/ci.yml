@@ -28,6 +28,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-provider: basic
+      # Some plugins are only in the Gradle plugin portal, which sometimes does not answer.
+      - name: Download plugins
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew help && exit 0
+            sleep 30
+          done
+          ./gradlew help --info
       - name: Lint, test and build
         run: ./gradlew detekt ktlintCheck lintDebug testDebugUnitTest koverVerifyDebug assembleDebug assembleRelease --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

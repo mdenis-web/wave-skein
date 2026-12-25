@@ -71,6 +71,7 @@ fun SearchPanel(
     PanelFrame(
         title = R.string.search_title,
         onDismiss = onDismiss,
+        hasTextField = true,
         footer = { close ->
             ResetButton(
                 text = R.string.clear,
