@@ -1,0 +1,29 @@
+WaveSkein is a directory and player for publicly available internet radio stations.
+
+FIND
+• Search by station name with suggestions
+• Filter by language, country and genre
+• Sort by popularity or sound quality, or get a random selection
+
+LISTEN
+• Playback continues in the background and with the screen off
+• Controls in the notification and on the lock screen
+• The current track title, when the station sends it
+
+KEEP
+• Favorite stations are stored on your device
+• Export favorites to a file and import them back
+• Light and dark themes, English and Russian
+
+PRIVACY
+• No registration and no analytics service
+• We do not run a server that collects data about you
+• Open source code under the GPL-3.0 license
+
+18+. FOR ADULTS ONLY
+Broadcast content is determined by the radio stations, and we do not review it in advance. The mark applies to the app as a whole.
+
+ABOUT THE STATIONS
+WaveSkein does not host, record or redistribute audio. Streams are played directly from the broadcasters' servers. Station details come from the open Radio Browser directory. WaveSkein is not affiliated with the listed stations, and some of them may be unavailable. Playback uses internet traffic.
+
+Rights holders and listeners can write to waveskein@gmail.com.

@@ -19,9 +19,11 @@ audio content. See the
 
 ## Screenshots
 
-| Lite Wave | Dark Wave | Neon Wave |
+| Catalog | Player | Dark theme |
 |---|---|---|
-| ![light](docs/screenshots/light.png) | ![dark](docs/screenshots/dark.png) | ![neon](docs/screenshots/neon.png) |
+| ![Catalog](fastlane/metadata/android/en-US/images/phoneScreenshots/1_catalog.png) | ![Player](fastlane/metadata/android/en-US/images/phoneScreenshots/2_player.png) | ![Favorites in the dark theme](fastlane/metadata/android/en-US/images/phoneScreenshots/4_favorites.png) |
+
+The stations in the pictures are made up.
 
 ## Tech stack
 
@@ -57,6 +59,8 @@ waveskein.storePassword=...
 waveskein.keyAlias=upload
 waveskein.keyPassword=...
 ```
+
+The texts and pictures of the store page are in `fastlane/metadata/android/`.
 
 ## License
 
