@@ -14,7 +14,8 @@ streams, including AAC+. Podcasts will arrive in version 2.1. Station metadata c
 the open [Radio Browser](https://www.radio-browser.info/) directory.
 
 **Disclaimer:** the app is not a radio station, a broadcaster or a rights holder of the
-audio content. See [DISCLAIMER.md](DISCLAIMER.md) for details.
+audio content. See the
+[Terms of Use](https://mdenis-web.github.io/wave-skein/legal/terms-of-use.en) for details.
 
 ## Screenshots
 
