@@ -17,6 +17,18 @@ the open [Radio Browser](https://www.radio-browser.info/) directory.
 audio content. See the
 [Terms of Use](https://mdenis-web.github.io/wave-skein/legal/terms-of-use.en) for details.
 
+## Download
+
+Get the APK from [Releases](https://github.com/mdenis-web/wave-skein/releases). It works on Android 8.0
+and newer. **18+. For adults only.**
+
+1. Open the downloaded file on the phone.
+2. Allow the browser or the file manager to install apps when Android asks.
+3. To update, install a newer APK over the old one: favorites and settings stay.
+
+The app is not in Google Play yet and does not update itself. To hear about new versions, choose
+**Watch → Custom → Releases** on GitHub.
+
 ## Screenshots
 
 | Catalog | Player | Dark theme |
@@ -50,15 +62,17 @@ The stations in the pictures are made up.
 ./gradlew installDebug
 ```
 
-`./gradlew bundleRelease` builds a bundle for the store. To sign it, set these properties in
-`~/.gradle/gradle.properties`, never in this repository:
+A release is signed with a key outside this repository. Describe it in `~/.gradle/gradle.properties`:
 
 ```properties
-waveskein.storeFile=C:/keys/waveskein-upload.jks
+waveskein.storeFile=C:/keys/waveskein.jks
 waveskein.storePassword=...
-waveskein.keyAlias=upload
+waveskein.keyAlias=waveskein
 waveskein.keyPassword=...
 ```
+
+`powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1` builds the APK for GitHub Releases
+and checks its signature. `./gradlew bundleRelease` builds a bundle for a store.
 
 The texts and pictures of the store page are in `fastlane/metadata/android/`.
 
