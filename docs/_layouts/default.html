@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <style>
+    :root { color-scheme: light dark; --text: #0b1e3b; --background: #fff; --line: #c3d3e6; --link: #1565c0; }
+    @media (prefers-color-scheme: dark) {
+      :root { --text: #dfe1e5; --background: #1e1f22; --line: #4e5157; --link: #8ab4ff; }
+    }
+    body {
+      max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem;
+      font: 1rem/1.6 system-ui, sans-serif; color: var(--text); background: var(--background);
+      overflow-wrap: break-word;
+    }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 2rem; }
+    a { color: var(--link); }
+    table { display: block; overflow-x: auto; border-collapse: collapse; }
+    th, td { padding: .5rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main>{{ content }}</main>
+</body>
+</html>

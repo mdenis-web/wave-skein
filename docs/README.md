@@ -20,3 +20,9 @@ The app reads the file at most once a day.
 - `hide`: `station` hides the station everywhere and stops it, `logo` hides only its picture.
 
 Do not add names of people who asked for the change: the file is public.
+
+## legal
+
+The terms of use, the privacy policy and the copyright policy in English and Russian.
+The app opens them by the address from `permalink`, so do not change it.
+When to update them: see "Legal documents" in [AGENTS.md](../AGENTS.md).

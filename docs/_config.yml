@@ -1,0 +1,6 @@
+title: WaveSkein
+plugins: [jekyll-relative-links]
+exclude: [README.md]
+defaults:
+  - scope: { path: "" }
+    values: { layout: default }
