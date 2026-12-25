@@ -48,6 +48,16 @@ audio content. See the
 ./gradlew installDebug
 ```
 
+`./gradlew bundleRelease` builds a bundle for the store. To sign it, set these properties in
+`~/.gradle/gradle.properties`, never in this repository:
+
+```properties
+waveskein.storeFile=C:/keys/waveskein-upload.jks
+waveskein.storePassword=...
+waveskein.keyAlias=upload
+waveskein.keyPassword=...
+```
+
 ## License
 
 The source code is licensed under [GPL-3.0](LICENSE). The license does not cover the WaveSkein

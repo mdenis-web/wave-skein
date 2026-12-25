@@ -29,8 +29,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The upload key and its passwords stay outside the repository, in ~/.gradle/gradle.properties.
+    val uploadKey = providers.gradleProperty("waveskein.storeFile").orNull
+    if (uploadKey != null) {
+        signingConfigs.create("release") {
+            storeFile = file(uploadKey)
+            storePassword = providers.gradleProperty("waveskein.storePassword").get()
+            keyAlias = providers.gradleProperty("waveskein.keyAlias").get()
+            keyPassword = providers.gradleProperty("waveskein.keyPassword").get()
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
             }
