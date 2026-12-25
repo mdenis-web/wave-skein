@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.aboutlibraries)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.kover)
@@ -43,6 +44,13 @@ android {
 
     androidResources {
         generateLocaleConfig = true
+    }
+
+    bundle {
+        language {
+            // The language can be changed in the app, so every copy needs all of them.
+            enableSplit = false
+        }
     }
 
     buildFeatures {
@@ -102,6 +110,8 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    implementation(libs.aboutlibraries.core)
 
     implementation(libs.timber)
 

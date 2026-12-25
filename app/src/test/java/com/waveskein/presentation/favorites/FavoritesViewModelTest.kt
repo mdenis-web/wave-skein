@@ -179,4 +179,6 @@ private object NoFailures : StationFailureRepository {
     override suspend fun recordFailure(stationId: String) = Unit
 
     override suspend fun recordSuccess(stationId: String) = Unit
+
+    override suspend fun clear() = Unit
 }

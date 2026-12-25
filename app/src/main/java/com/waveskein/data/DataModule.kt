@@ -9,19 +9,18 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
 import com.waveskein.data.favoritesfile.DocumentFavoritesTransfer
+import com.waveskein.data.hiddenstations.HiddenStationsApi
 import com.waveskein.data.local.RoomFavoriteRepository
 import com.waveskein.data.local.RoomSearchHistoryRepository
 import com.waveskein.data.network.AndroidNetworkMonitor
 import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.data.radiobrowser.RadioBrowserApi
-import com.waveskein.data.stationfailure.DataStoreStationFailureRepository
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.FavoritesTransfer
 import com.waveskein.domain.repository.SearchHistoryRepository
-import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import dagger.Binds
 import dagger.Module
@@ -71,9 +70,6 @@ abstract class DataModule {
     abstract fun radioPlayer(implementation: Media3RadioPlayer): RadioPlayer
 
     @Binds
-    abstract fun stationFailureRepository(implementation: DataStoreStationFailureRepository): StationFailureRepository
-
-    @Binds
     abstract fun networkMonitor(implementation: AndroidNetworkMonitor): NetworkMonitor
 
     companion object {
@@ -98,7 +94,7 @@ abstract class DataModule {
 
         @Provides
         @Singleton
-        fun radioBrowserApi(): RadioBrowserApi {
+        fun retrofit(): Retrofit {
             val client = OkHttpClient.Builder()
                 .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .addInterceptor { chain ->
@@ -110,7 +106,14 @@ abstract class DataModule {
                 .client(client)
                 .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
                 .build()
-                .create(RadioBrowserApi::class.java)
         }
+
+        @Provides
+        @Singleton
+        fun radioBrowserApi(retrofit: Retrofit): RadioBrowserApi = retrofit.create(RadioBrowserApi::class.java)
+
+        @Provides
+        @Singleton
+        fun hiddenStationsApi(retrofit: Retrofit): HiddenStationsApi = retrofit.create(HiddenStationsApi::class.java)
     }
 }

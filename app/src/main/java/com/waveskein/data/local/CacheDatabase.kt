@@ -34,6 +34,12 @@ interface CachedStationDao {
 
     @Query("DELETE FROM stations WHERE savedAtMs < :timeMs")
     suspend fun deleteSavedBefore(timeMs: Long)
+
+    @Query("DELETE FROM stations")
+    suspend fun clear()
+
+    @Query("SELECT COALESCE(SUM(LENGTH(CAST(id || name || streamUrl || faviconUrl || tags AS BLOB))), 0) FROM stations")
+    suspend fun sizeBytes(): Long
 }
 
 @Entity(tableName = "search_history")

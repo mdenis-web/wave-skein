@@ -39,6 +39,8 @@ class DataStoreStationFailureRepository @Inject constructor(
 
     override suspend fun recordSuccess(stationId: String) = update { it - stationId }
 
+    override suspend fun clear() = update { emptyMap() }
+
     private suspend fun update(change: (Map<String, StationFailure>) -> Map<String, StationFailure>) {
         try {
             dataStore.edit { preferences ->

@@ -5,4 +5,5 @@
     <include domain="database" path="favorites.db-wal" />
     <include domain="database" path="favorites.db-shm" />
     <include domain="file" path="datastore/waveskein.preferences_pb" />
+    <include domain="sharedpref" path="appearance.xml" />
 </full-backup-content>

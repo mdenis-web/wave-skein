@@ -7,6 +7,7 @@ import com.waveskein.domain.model.StationPage
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.unavailableIds
 import com.waveskein.domain.network.NetworkMonitor
+import com.waveskein.domain.repository.HiddenStationRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import java.time.Clock
@@ -14,6 +15,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.flow
 class StationLoader @Inject constructor(
     private val repository: StationRepository,
     private val stationFailures: StationFailureRepository,
+    private val hiddenStations: HiddenStationRepository,
     private val network: NetworkMonitor,
     private val errors: ErrorReporter,
     private val clock: Clock,
@@ -28,7 +31,13 @@ class StationLoader @Inject constructor(
     private val nextPageRequests = Channel<Unit>(Channel.CONFLATED)
 
     /** On a refresh nothing is emitted before the answer, so the old list stays on the screen. */
-    fun load(query: StationQuery, isRefresh: Boolean): Flow<StationsUiState> = flow {
+    fun load(query: StationQuery, isRefresh: Boolean): Flow<StationsUiState> =
+        // The list of hidden stations may come later than the catalog.
+        combine(loadAll(query, isRefresh), hiddenStations.hidden) { state, hidden ->
+            if (state is StationsUiState.Loaded) state.copy(stations = hidden.applyTo(state.stations)) else state
+        }
+
+    private fun loadAll(query: StationQuery, isRefresh: Boolean): Flow<StationsUiState> = flow {
         if (!isRefresh) emit(whileLoading(query))
         repository.search(query, page = 0).fold(
             onSuccess = { emitPages(query, it) },

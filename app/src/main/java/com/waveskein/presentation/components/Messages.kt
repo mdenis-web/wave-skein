@@ -67,6 +67,8 @@ val AppError.title: Int
         AppError.EXPORT_FAILED -> R.string.error_export_title
         AppError.IMPORT_FAILED -> R.string.error_import_title
         AppError.IMPORT_WRONG_FILE -> R.string.error_import_file_title
+        AppError.STATION_HIDDEN -> R.string.error_hidden_title
+        AppError.NO_APP_FOR_LINK -> R.string.error_link_title
         AppError.PLAYER_UNAVAILABLE -> R.string.error_player_title
     }
 
@@ -79,6 +81,8 @@ val AppError.text: Int
         AppError.EXPORT_FAILED -> R.string.error_export_text
         AppError.IMPORT_FAILED -> R.string.error_import_text
         AppError.IMPORT_WRONG_FILE -> R.string.error_import_file_text
+        AppError.STATION_HIDDEN -> R.string.error_hidden_text
+        AppError.NO_APP_FOR_LINK -> R.string.error_link_text
         AppError.PLAYER_UNAVAILABLE -> R.string.error_player_text
     }
 

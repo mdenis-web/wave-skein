@@ -3,6 +3,7 @@ package com.waveskein.presentation.stations
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.CatalogSettings
+import com.waveskein.domain.model.HiddenStations
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFailure
@@ -14,6 +15,7 @@ import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
 import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FakeFavoriteRepository
+import com.waveskein.domain.repository.FakeHiddenStationRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import com.waveskein.domain.usecase.PlayStation
@@ -239,8 +241,20 @@ class StationsViewModelTest {
         assertEquals(StationsUiState.Loaded(listOf(station), favoriteIds = setOf("a")), viewModel.stations.value)
     }
 
+    @Test
+    fun `station hidden later disappears from the list`() = runTest(dispatcher) {
+        val viewModel = startViewModel()
+
+        hidden.hidden.value = HiddenStations(stationIds = setOf("a"))
+        advanceUntilIdle()
+
+        assertEquals(StationsUiState.Loaded(emptyList()), viewModel.stations.value)
+    }
+
+    private val hidden = FakeHiddenStationRepository()
+
     private fun createViewModel() = StationsViewModel(
-        loader = StationLoader(repository, failures, network, errors, clock),
+        loader = StationLoader(repository, failures, hidden, network, errors, clock),
         settings = settings,
         favorites = favorites,
         stationFailures = failures,
@@ -295,6 +309,8 @@ private class FakeFailures : StationFailureRepository {
     override suspend fun recordFailure(stationId: String) = Unit
 
     override suspend fun recordSuccess(stationId: String) = Unit
+
+    override suspend fun clear() = Unit
 }
 
 private class FakePlayer : RadioPlayer {

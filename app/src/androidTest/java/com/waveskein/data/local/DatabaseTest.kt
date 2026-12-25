@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.waveskein.domain.model.Favorite
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.repository.NoHiddenStations
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -43,7 +45,7 @@ class DatabaseTest {
     @Test
     fun favoriteIsAddedRefreshedAndRemoved() = runTest {
         val dao = favoritesDatabase.favorites()
-        val repository = RoomFavoriteRepository(dao, clock)
+        val repository = RoomFavoriteRepository(dao, clock, NoHiddenStations)
         repository.toggle(rock)
         repository.toggle(jazz)
         assertEquals(listOf(jazz, rock), repository.favorites.first())
@@ -58,7 +60,7 @@ class DatabaseTest {
 
     @Test
     fun removedFavoriteReturnsToItsPlace() = runTest {
-        val repository = RoomFavoriteRepository(favoritesDatabase.favorites(), clock)
+        val repository = RoomFavoriteRepository(favoritesDatabase.favorites(), clock, NoHiddenStations)
         repository.toggle(rock)
         repository.toggle(jazz)
 
@@ -79,6 +81,19 @@ class DatabaseTest {
         dao.upsert(listOf(CachedStationEntity(jazz.toFields(), 2)))
         dao.deleteSavedBefore(2)
         assertEquals(listOf(jazz), dao.getAll().map { it.station.toDomain() })
+    }
+
+    @Test
+    fun clearedCacheIsEmptyAndTakesNoSpace() = runTest {
+        val dao = cacheDatabase.stations()
+        assertEquals(0, dao.sizeBytes())
+        dao.upsert(listOf(CachedStationEntity(jazz.toFields(), 1)))
+        assertTrue(dao.sizeBytes() > 0)
+
+        dao.clear()
+
+        assertEquals(0, dao.sizeBytes())
+        assertEquals(emptyList<CachedStationEntity>(), dao.getAll())
     }
 
     @Test
