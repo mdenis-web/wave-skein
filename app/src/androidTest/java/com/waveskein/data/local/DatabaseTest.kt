@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.waveskein.domain.model.Favorite
 import com.waveskein.domain.model.Station
 import java.time.Clock
 import java.time.Instant
@@ -53,6 +54,20 @@ class DatabaseTest {
 
         repository.toggle(moved)
         assertEquals(listOf(rock), repository.favorites.first())
+    }
+
+    @Test
+    fun removedFavoriteReturnsToItsPlace() = runTest {
+        val repository = RoomFavoriteRepository(favoritesDatabase.favorites(), clock)
+        repository.toggle(rock)
+        repository.toggle(jazz)
+
+        val removed = checkNotNull(repository.remove(rock.id))
+        assertEquals(listOf(jazz), repository.favorites.first())
+        assertEquals(null, repository.remove(rock.id))
+
+        assertEquals(1, repository.add(listOf(removed, Favorite(jazz.copy(name = "Other"), Instant.EPOCH))))
+        assertEquals(listOf(jazz, rock), repository.favorites.first())
     }
 
     @Test

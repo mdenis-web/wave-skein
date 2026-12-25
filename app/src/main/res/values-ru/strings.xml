@@ -120,4 +120,37 @@
     <string name="player_open">Открыть плеер</string>
     <string name="player_close">Свернуть плеер</string>
     <string name="player_choose_other">Выбрать другую станцию</string>
+    <string name="favorites_title">Избранные станции</string>
+    <string name="favorites_more">Меню избранного</string>
+    <string name="favorites_export">Экспорт в файл</string>
+    <string name="favorites_import">Импорт из файла</string>
+    <string name="favorites_removed">Удалено из избранного</string>
+    <string name="undo">Отменить</string>
+    <string name="favorites_nothing_new">В файле нет новых станций</string>
+    <string name="favorites_already_saved">Уже в избранном: %1$d</string>
+    <string name="favorites_skipped">Пропущено из-за ошибок: %1$d</string>
+    <string name="error_export_title">Не удалось сохранить файл</string>
+    <string name="error_export_text">Выберите другую папку и повторите.</string>
+    <string name="error_import_title">Не удалось прочитать файл</string>
+    <string name="error_import_text">Проверьте, что файл доступен, и повторите.</string>
+    <string name="error_import_file_title">Файл не подходит</string>
+    <string name="error_import_file_text">Выберите файл, экспортированный из WaveSkein.</string>
+    <plurals name="stations_count">
+        <item quantity="one">%1$d станция</item>
+        <item quantity="few">%1$d станции</item>
+        <item quantity="many">%1$d станций</item>
+        <item quantity="other">%1$d станции</item>
+    </plurals>
+    <plurals name="favorites_exported">
+        <item quantity="one">В файл сохранена %1$d станция</item>
+        <item quantity="few">В файл сохранены %1$d станции</item>
+        <item quantity="many">В файл сохранено %1$d станций</item>
+        <item quantity="other">В файл сохранено %1$d станции</item>
+    </plurals>
+    <plurals name="favorites_imported">
+        <item quantity="one">Добавлена %1$d станция</item>
+        <item quantity="few">Добавлены %1$d станции</item>
+        <item quantity="many">Добавлено %1$d станций</item>
+        <item quantity="other">Добавлено %1$d станции</item>
+    </plurals>
 </resources>

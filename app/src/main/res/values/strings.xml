@@ -122,4 +122,31 @@
     <string name="player_close">Close the player</string>
     <string name="player_choose_other">Choose another station</string>
     <string name="live" translatable="false">LIVE</string>
+    <string name="favorites_title">Favorite stations</string>
+    <string name="favorites_more">Favorites menu</string>
+    <string name="favorites_export">Export to a file</string>
+    <string name="favorites_import">Import from a file</string>
+    <string name="favorites_removed">Removed from favorites</string>
+    <string name="undo">Undo</string>
+    <string name="favorites_nothing_new">No new stations in the file</string>
+    <string name="favorites_already_saved">Already in favorites: %1$d</string>
+    <string name="favorites_skipped">Skipped because of errors: %1$d</string>
+    <string name="error_export_title">Could not save the file</string>
+    <string name="error_export_text">Choose another folder and try again.</string>
+    <string name="error_import_title">Could not read the file</string>
+    <string name="error_import_text">Check that the file is available and try again.</string>
+    <string name="error_import_file_title">This file does not fit</string>
+    <string name="error_import_file_text">Choose a file exported from WaveSkein.</string>
+    <plurals name="stations_count">
+        <item quantity="one">%1$d station</item>
+        <item quantity="other">%1$d stations</item>
+    </plurals>
+    <plurals name="favorites_exported">
+        <item quantity="one">%1$d station saved to the file</item>
+        <item quantity="other">%1$d stations saved to the file</item>
+    </plurals>
+    <plurals name="favorites_imported">
+        <item quantity="one">%1$d station added</item>
+        <item quantity="other">%1$d stations added</item>
+    </plurals>
 </resources>

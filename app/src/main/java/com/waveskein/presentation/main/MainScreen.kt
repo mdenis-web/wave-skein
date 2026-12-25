@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +40,7 @@ import androidx.navigation.compose.rememberNavController
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorCategory
 import com.waveskein.presentation.components.CriticalDialog
+import com.waveskein.presentation.components.DismissAfter
 import com.waveskein.presentation.components.LogoLockup
 import com.waveskein.presentation.components.Toast
 import com.waveskein.presentation.components.isLowScreen
@@ -48,7 +48,6 @@ import com.waveskein.presentation.favorites.FavoritesScreen
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.StationsScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
-import kotlinx.coroutines.delay
 
 private const val INFO_DURATION_MS = 4_000L
 private const val ERROR_DURATION_MS = 6_000L
@@ -127,11 +126,11 @@ private fun TabContent(
 
 @Composable
 private fun TimedToast(error: AppError, onDismiss: () -> Unit) {
-    val dismiss by rememberUpdatedState(onDismiss)
-    LaunchedEffect(error) {
-        delay(if (error.category == ErrorCategory.INFO) INFO_DURATION_MS else ERROR_DURATION_MS)
-        dismiss()
-    }
+    DismissAfter(
+        message = error,
+        timeMs = if (error.category == ErrorCategory.INFO) INFO_DURATION_MS else ERROR_DURATION_MS,
+        onDismiss = onDismiss,
+    )
     Toast(error, onDismiss)
 }
 

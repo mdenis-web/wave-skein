@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.waveskein.data.DeviceOnly
 import com.waveskein.domain.model.StationFailure
 import com.waveskein.domain.repository.StationFailureRepository
 import java.io.IOException
@@ -20,7 +21,7 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 class DataStoreStationFailureRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
+    @param:DeviceOnly private val dataStore: DataStore<Preferences>,
     private val clock: Clock,
 ) : StationFailureRepository {
     // The list works without the marks, so a storage error must not break it.

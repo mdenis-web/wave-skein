@@ -5,7 +5,7 @@ import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.player.RadioPlayer
-import com.waveskein.domain.repository.FavoriteRepository
+import com.waveskein.domain.repository.FakeFavoriteRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,13 +34,7 @@ class MainViewModelTest {
 
         override fun stop() = Unit
     }
-    private val favorites = object : FavoriteRepository {
-        override val favorites = MutableStateFlow(emptyList<Station>())
-
-        override suspend fun toggle(station: Station) {
-            favorites.value = if (station in favorites.value) emptyList() else listOf(station)
-        }
-    }
+    private val favorites = FakeFavoriteRepository()
     private val station = Station(id = "a", name = "Jazz", streamUrl = "http://a")
     private val errors = ErrorReporter()
     private var isOnline = true
