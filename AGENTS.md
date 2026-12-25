@@ -58,6 +58,17 @@ When a document needs a change:
 - if the change needs a new consent, raise `TEXT_VERSION` in `DataStoreDisclaimerRepository`;
 - say in the pull request what changed in the documents, so that the owner can review the wording.
 
+## Every screen is adaptive and accessible
+
+- It works from 320 dp wide, on phones, foldables, tablets and in split screen, in both orientations. Choose the layout by window size, not by device.
+- Rotation and resizing keep the entered text, open panels and the place in a list.
+- System text at 200% cuts nothing important. Touch targets are at least 48 dp.
+- Contrast follows WCAG 2.2 AA: 4.5:1 for text, 3:1 for large text, icons and borders of controls. Color is never the only sign.
+- TalkBack reads names, roles, states and errors. Everything works from a keyboard, and focus is visible.
+- Moving content stops when animations are removed in the system settings.
+
+Add a new screen or dialog to `AccessibilityTest`, and new colors to `ContrastTest`.
+
 ## Architecture
 
 - Layers: `presentation -> domain <- data`. `domain` does not depend on Android or on other layers.
