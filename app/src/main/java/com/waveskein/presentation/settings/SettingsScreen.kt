@@ -50,6 +50,7 @@ import com.waveskein.domain.model.AppTheme
 import com.waveskein.presentation.components.CONTACT_EMAIL
 import com.waveskein.presentation.components.DismissAfter
 import com.waveskein.presentation.components.LogoMark
+import com.waveskein.presentation.components.MailConsentDialog
 import com.waveskein.presentation.components.SOURCE_CODE_URL
 import com.waveskein.presentation.components.Toast
 import com.waveskein.presentation.components.openPage
@@ -62,7 +63,7 @@ import kotlinx.coroutines.launch
 private val MAX_WIDTH = 640.dp
 private const val NOTICE_MS = 6_000L
 
-private enum class SettingsDialog { THEME, LANGUAGE, CLEAR_CACHE, DISCLAIMER, LICENSES }
+private enum class SettingsDialog { THEME, LANGUAGE, CLEAR_CACHE, DISCLAIMER, LICENSES, CONTACT, REPORT }
 
 @get:StringRes
 private val AppTheme.title: Int
@@ -85,6 +86,9 @@ private val AppLanguage.title: Int
 fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel = hiltViewModel()) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
     var unsentReport by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val reportSubject = stringResource(R.string.report_subject)
     LaunchedEffect(Unit) { viewModel.onOpen() }
 
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -98,13 +102,34 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
             ) {
                 AppearanceSection(viewModel, onOpen = { dialog = it })
                 DataSection(viewModel, onOpen = { dialog = it })
-                AboutSection(viewModel, onOpen = { dialog = it }, onReportUnsent = { unsentReport = it })
+                AboutSection(viewModel, onOpen = { dialog = it })
             }
         }
         Notice(viewModel)
     }
 
-    dialog?.let { OpenedDialog(it, viewModel, onClose = { dialog = null }) }
+    when (val opened = dialog) {
+        null -> Unit
+
+        SettingsDialog.CONTACT -> MailConsentDialog(
+            onAgree = { if (!context.writeEmail()) viewModel.onLinkFailed() },
+            onLinkFailed = viewModel::onLinkFailed,
+            onDismiss = { dialog = null },
+        )
+
+        SettingsDialog.REPORT -> MailConsentDialog(
+            onAgree = {
+                scope.launch {
+                    val report = context.errorReport(viewModel.lastErrors())
+                    if (!context.writeEmail(reportSubject, report)) unsentReport = report
+                }
+            },
+            onLinkFailed = viewModel::onLinkFailed,
+            onDismiss = { dialog = null },
+        )
+
+        else -> OpenedDialog(opened, viewModel, onClose = { dialog = null })
+    }
     unsentReport?.let { ReportTextDialog(it, onDismiss = { unsentReport = null }) }
 }
 
@@ -151,15 +176,9 @@ private fun DataSection(viewModel: SettingsViewModel, onOpen: (SettingsDialog) -
 }
 
 @Composable
-private fun AboutSection(
-    viewModel: SettingsViewModel,
-    onOpen: (SettingsDialog) -> Unit,
-    onReportUnsent: (String) -> Unit,
-) {
+private fun AboutSection(viewModel: SettingsViewModel, onOpen: (SettingsDialog) -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val openPage: (String) -> Unit = { url -> if (!context.openPage(url)) viewModel.onLinkFailed() }
-    val reportSubject = stringResource(R.string.report_subject)
     Section(R.string.settings_about) {
         AppInfo()
         SettingRow(stringResource(R.string.disclaimer_title), onClick = { onOpen(SettingsDialog.DISCLAIMER) })
@@ -176,17 +195,12 @@ private fun AboutSection(
         SettingRow(
             title = stringResource(R.string.settings_contact),
             text = CONTACT_EMAIL,
-            onClick = { if (!context.writeEmail()) viewModel.onLinkFailed() },
+            onClick = { onOpen(SettingsDialog.CONTACT) },
         )
         SettingRow(
             title = stringResource(R.string.settings_report),
             text = stringResource(R.string.settings_report_text),
-            onClick = {
-                scope.launch {
-                    val report = context.errorReport(viewModel.lastErrors())
-                    if (!context.writeEmail(reportSubject, report)) onReportUnsent(report)
-                }
-            },
+            onClick = { onOpen(SettingsDialog.REPORT) },
         )
     }
 }
@@ -241,6 +255,9 @@ private fun OpenedDialog(dialog: SettingsDialog, viewModel: SettingsViewModel, o
         SettingsDialog.DISCLAIMER -> DisclaimerReader(onClose, viewModel::onLinkFailed)
 
         SettingsDialog.LICENSES -> LicensesDialog(onClose)
+
+        // They write a letter, so the screen itself shows them.
+        SettingsDialog.CONTACT, SettingsDialog.REPORT -> Unit
     }
 }
 

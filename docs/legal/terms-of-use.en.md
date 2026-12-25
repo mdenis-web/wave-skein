@@ -75,11 +75,11 @@ You may uninstall the app at any time. We may change or discontinue its developm
 
 If these terms change, we will update this page and the date above. If the changes are significant, the app will ask you to accept the terms again.
 
-## 13. Disputes
+## 13. Disputes and language
 
 Please contact us first so that we can try to resolve the matter out of court. These terms are governed by the law of the country where the developer resides. This does not deprive you of the protection given by the mandatory rules of your country of residence.
 
-If the Russian and English texts differ, the English text applies to users of the English version.
+The original text is in Russian. The English translation is provided for convenience. If they differ, the Russian text applies, unless mandatory rules of your country of residence require otherwise. This also covers the disclaimer in the app.
 
 ## 14. Contact
 

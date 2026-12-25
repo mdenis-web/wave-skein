@@ -55,3 +55,7 @@ Knowingly false requests may lead to legal liability. We may decline to review r
 ## 7. Your data
 
 Data in your request is used only to review it. For details, see the [Privacy Policy](privacy-policy.en.md).
+
+## 8. Language
+
+The original text is in Russian. The English translation is provided for convenience. If they differ, the Russian text applies, unless mandatory rules of your country of residence require otherwise.

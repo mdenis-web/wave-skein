@@ -25,9 +25,6 @@ import com.google.android.apps.common.testing.accessibility.framework.Accessibil
 import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
 import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
 import com.waveskein.core.error.AppError
-import com.waveskein.core.error.ErrorReporter
-import com.waveskein.domain.model.AppLanguage
-import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.model.Favorite
 import com.waveskein.domain.model.PlaybackState
 import com.waveskein.domain.model.PlaybackState.Status
@@ -35,11 +32,8 @@ import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
-import com.waveskein.domain.repository.AppearanceRepository
-import com.waveskein.domain.repository.CacheRepository
-import com.waveskein.domain.repository.ErrorLogRepository
-import com.waveskein.domain.repository.ErrorRecord
 import com.waveskein.presentation.components.CriticalDialog
+import com.waveskein.presentation.components.MailConsentDialog
 import com.waveskein.presentation.components.Toast
 import com.waveskein.presentation.disclaimer.DisclaimerDialog
 import com.waveskein.presentation.favorites.FavoritesActions
@@ -54,7 +48,6 @@ import com.waveskein.presentation.main.PlayerPanel
 import com.waveskein.presentation.main.Tab
 import com.waveskein.presentation.settings.ClearCacheDialog
 import com.waveskein.presentation.settings.SettingsScreen
-import com.waveskein.presentation.settings.SettingsViewModel
 import com.waveskein.presentation.stations.FilterBar
 import com.waveskein.presentation.stations.FilterPanel
 import com.waveskein.presentation.stations.NextPage
@@ -66,7 +59,6 @@ import com.waveskein.presentation.stations.StationListActions
 import com.waveskein.presentation.stations.StationsUiState
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import java.time.Instant
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -143,6 +135,11 @@ class AccessibilityTest {
     fun clearCache() = checkDialog(isDark = true) { ClearCacheDialog(isOnline = false, onConfirm = {}, onDismiss = {}) }
 
     @Test
+    fun mailConsent() = checkDialog(isDark = true) {
+        MailConsentDialog(onAgree = {}, onLinkFailed = {}, onDismiss = {})
+    }
+
+    @Test
     fun disclaimer() = check(isDark = false) { DisclaimerDialog(onAccept = {}, onLinkFailed = {}) }
 
     @Test
@@ -183,14 +180,7 @@ class AccessibilityTest {
     }
 
     private fun checkSettings(isDark: Boolean) {
-        val viewModel = SettingsViewModel(
-            appearance = NoAppearance,
-            cache = NoCache,
-            history = FakeHistory("jazz"),
-            errorLog = NoErrors,
-            network = { true },
-            errors = ErrorReporter(),
-        )
+        val viewModel = fakeSettings()
         check(isDark) { SettingsScreen(viewModel = viewModel) }
     }
 
@@ -227,26 +217,4 @@ class AccessibilityTest {
     private fun checkLastWindow() {
         composeRule.onAllNodes(isRoot()).onLast().tryPerformAccessibilityChecks()
     }
-}
-
-private object NoAppearance : AppearanceRepository {
-    override val theme = MutableStateFlow(AppTheme.SYSTEM)
-
-    override fun setTheme(theme: AppTheme) = Unit
-
-    override fun language() = AppLanguage.SYSTEM
-
-    override fun setLanguage(language: AppLanguage) = Unit
-}
-
-private object NoCache : CacheRepository {
-    override suspend fun sizeBytes() = 100L
-
-    override suspend fun clear() = Unit
-}
-
-private object NoErrors : ErrorLogRepository {
-    override suspend fun getAll() = emptyList<ErrorRecord>()
-
-    override suspend fun add(type: String, stationId: String?) = Unit
 }

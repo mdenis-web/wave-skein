@@ -53,7 +53,7 @@ Check them, and the disclaimer in string resources, in every change that affects
 
 When a document needs a change:
 
-- edit the English and Russian versions together, in the same pull request as the code;
+- edit the English and Russian versions together, in the same pull request as the code; the Russian text is the original, the English one is its translation;
 - update the effective date in both;
 - if the change needs a new consent, raise `TEXT_VERSION` in `DataStoreDisclaimerRepository`;
 - say in the pull request what changed in the documents, so that the owner can review the wording.
