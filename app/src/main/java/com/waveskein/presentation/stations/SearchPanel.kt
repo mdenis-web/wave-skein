@@ -35,6 +35,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,9 +144,13 @@ private fun RecentQueries(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                TextButton(onClear) { Text(stringResource(R.string.clear)) }
+                // The panel has one more "Clear" button.
+                val label = stringResource(R.string.settings_clear_history)
+                TextButton(onClear) {
+                    Text(stringResource(R.string.clear), Modifier.semantics { contentDescription = label })
+                }
             }
         }
         items(queries, key = { it }) { query ->

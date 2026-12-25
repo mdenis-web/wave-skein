@@ -80,7 +80,7 @@ private fun DisclaimerFrame(
         Surface(
             shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .padding(if (isLow) 8.dp else 20.dp)
                 .widthIn(max = if (isLow) 960.dp else 640.dp)

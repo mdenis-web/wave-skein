@@ -3,7 +3,7 @@ package com.waveskein.presentation.stations
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -76,7 +76,7 @@ private fun StationsContent(
     onRetry: () -> Unit,
     onReset: () -> Unit,
 ) {
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     when (state) {
         StationsUiState.Loading -> LoadingStations()
 
@@ -87,7 +87,7 @@ private fun StationsContent(
         }
 
         is StationsUiState.Loaded -> when {
-            state.stations.isNotEmpty() -> StationList(state, isRefreshing, currentId, actions, listState)
+            state.stations.isNotEmpty() -> StationList(state, isRefreshing, currentId, actions, gridState)
 
             state.nextPage == NextPage.LOADING -> {
                 // Nothing on this page matched the filter, but the next one may have it.

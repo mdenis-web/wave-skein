@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -73,7 +74,7 @@ internal fun BottomNav(currentRoute: String?, onSelect: (Tab) -> Unit, modifier:
     }
 }
 
-/** Replaces the bottom menu on a low screen, where height is more valuable than width. */
+/** Replaces the bottom menu on a wide screen and on a low one. */
 @Composable
 internal fun SideNav(currentRoute: String?, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxHeight().background(WaveSkeinTheme.colors.chromeBackground)) {
@@ -126,7 +127,8 @@ private fun NavItem(tab: Tab, isSelected: Boolean, onClick: () -> Unit, modifier
         Text(
             text = stringResource(tab.label),
             color = color,
-            fontSize = 11.sp,
+            // A long word is made smaller instead of being cut when the system text is large.
+            autoSize = TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
             lineHeight = 14.sp,
             fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1,

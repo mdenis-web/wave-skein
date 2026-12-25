@@ -30,7 +30,7 @@ import com.waveskein.domain.model.Station
 import com.waveskein.presentation.components.StationCover
 import com.waveskein.presentation.theme.WaveSkeinTheme
 
-/** The small player above the menu. */
+/** The small player above the menu. It is silent for TalkBack while [isCovered] by the full one. */
 @Composable
 internal fun PlayerBar(
     station: Station,
@@ -38,6 +38,7 @@ internal fun PlayerBar(
     actions: PlayerActions,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    isCovered: Boolean = false,
 ) {
     Column(modifier.fillMaxWidth().background(WaveSkeinTheme.colors.miniPlayerBackground)) {
         HorizontalDivider()
@@ -59,7 +60,7 @@ internal fun PlayerBar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                PlayerStatus(playback, fontSize = 12.sp)
+                PlayerStatus(playback, fontSize = 12.sp, isOneLine = true, isSpoken = !isCovered)
             }
             PlayButton(playback.status, actions.onToggle, size = 48.dp)
             StopButton(actions.onStop)

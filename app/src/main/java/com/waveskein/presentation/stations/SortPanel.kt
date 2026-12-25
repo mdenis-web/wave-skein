@@ -126,7 +126,7 @@ private fun SortRow(sort: StationSort, isSelected: Boolean, onClick: () -> Unit)
                 text = stringResource(sort.text),
                 fontSize = 12.sp,
                 lineHeight = 16.sp,
-                color = scheme.onSurfaceVariant,
+                color = if (isSelected) colors.chipActiveText else scheme.onSurfaceVariant,
             )
         }
     }
