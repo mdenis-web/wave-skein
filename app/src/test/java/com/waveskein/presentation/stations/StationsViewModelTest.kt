@@ -13,6 +13,7 @@ import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.player.ShownStations
 import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FakeFavoriteRepository
 import com.waveskein.domain.repository.FakeHiddenStationRepository
@@ -55,6 +56,7 @@ class StationsViewModelTest {
     private val now = Instant.parse("2026-12-24T12:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private val settings = FakeSettings()
+    private val shownStations = ShownStations()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -312,6 +314,13 @@ class StationsViewModelTest {
         assertEquals(StationsUiState.Loaded(emptyList()), viewModel.stations.value)
     }
 
+    @Test
+    fun `shown stations are remembered for switching`() = runTest(dispatcher) {
+        startViewModel()
+
+        assertEquals(listOf(station), shownStations.stations)
+    }
+
     private val hidden = FakeHiddenStationRepository()
 
     private fun createViewModel() = StationsViewModel(
@@ -320,6 +329,7 @@ class StationsViewModelTest {
         favorites = favorites,
         stationFailures = failures,
         playStation = PlayStation(player, repository),
+        shownStations = shownStations,
         clock = clock,
         player = player,
     )

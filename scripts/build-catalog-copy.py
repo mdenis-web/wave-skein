@@ -51,6 +51,10 @@ def compact(station):
     values = {field: station.get(field) for field in FIELDS}
     if values["url_resolved"]:
         del values["url"]
+    # The app looks for a picture on the website of the station only when the directory has none.
+    if not (values["favicon"] or "").strip().lower().startswith("http"):
+        values["favicon"] = ""
+        values["homepage"] = station.get("homepage")
     return {field: value for field, value in values.items() if value}
 
 
@@ -64,7 +68,7 @@ def main(output):
         if station["stationuuid"] in hidden["station"]:
             continue
         if station["stationuuid"] in hidden["logo"]:
-            station["favicon"] = ""
+            station["favicon"] = station["homepage"] = ""
         lines.append(json.dumps(compact(station), ensure_ascii=False, separators=(",", ":")))
 
     output.parent.mkdir(parents=True, exist_ok=True)

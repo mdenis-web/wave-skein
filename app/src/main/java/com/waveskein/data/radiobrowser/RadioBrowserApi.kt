@@ -36,6 +36,7 @@ data class StationDto(
     val url: String = "",
     @SerialName("url_resolved") val resolvedUrl: String = "",
     val favicon: String = "",
+    val homepage: String = "",
     val tags: String = "",
     val country: String = "",
     @SerialName("countrycode") val countryCode: String = "",

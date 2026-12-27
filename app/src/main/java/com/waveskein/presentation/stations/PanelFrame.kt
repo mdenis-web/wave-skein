@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waveskein.R
 import com.waveskein.presentation.components.isCrampedScreen
+import com.waveskein.presentation.components.isTooLowScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import kotlinx.coroutines.launch
 
@@ -94,7 +95,7 @@ fun PanelFrame(
             }
             Column(Modifier.weight(1f).padding(horizontal = 20.dp)) { content(close) }
             // The keyboard has its own search button, and the text field needs this space more.
-            if (hasTextField && isCramped && WindowInsets.isImeVisible) return@Column
+            if (hasTextField && isTooLowScreen() && WindowInsets.isImeVisible) return@Column
             HorizontalDivider()
             // The buttons go under each other when large text does not fit in one row.
             FlowRow(

@@ -25,20 +25,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.waveskein.domain.model.SiteIcon
 import com.waveskein.presentation.theme.WaveSkeinTheme
+import java.io.IOException
+import java.util.Collections
 
-/** How much of the picture the first letter takes. */
-private const val LETTER_PART = 0.38f
+/** How much of the picture the height of the letters takes. */
+private const val LETTER_PART = 0.36f
+private const val LETTER_COUNT = 2
 private const val CORNER_PART = 0.25f
 
-/** The station picture. The first letter of the name is shown until it loads or when there is none. */
+/** Addresses without a picture, so that scrolling does not ask for them again. Forgotten with the process. */
+private val brokenUrls = Collections.synchronizedSet(mutableSetOf<String>())
+
+/** The station picture. Two letters of the name are shown until it loads or when there is none. */
 @Composable
 fun StationCover(name: String, pictureUrl: String, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val request = remember(pictureUrl) { ImageRequest.Builder(context).data(pictureUrl).crossfade(true).build() }
-    var isLoaded by remember(pictureUrl) { mutableStateOf(false) }
+    var url by remember(pictureUrl) { mutableStateOf(pictureUrl.skipBroken()) }
+    val request = remember(url) { ImageRequest.Builder(context).data(url).crossfade(true).build() }
+    var isLoaded by remember(url) { mutableStateOf(false) }
     // Many pictures are transparent, so a loaded one gets a plain background.
     val background = if (isLoaded) {
         Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
@@ -55,20 +64,51 @@ fun StationCover(name: String, pictureUrl: String, size: Dp, modifier: Modifier 
     ) {
         if (!isLoaded) {
             Text(
-                text = name.firstOrNull(Char::isLetterOrDigit)?.uppercase().orEmpty(),
+                text = name.initials(),
+                maxLines = 1,
+                softWrap = false,
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontSize = with(LocalDensity.current) { (size * LETTER_PART).toSp() },
                 fontWeight = FontWeight.ExtraBold,
             )
         }
-        if (pictureUrl.isNotEmpty()) {
+        url?.let { address ->
             AsyncImage(
                 model = request,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onSuccess = { isLoaded = true },
+                contentScale = ContentScale.Fit,
+                onSuccess = {
+                    if (it.isTooSmall(address)) {
+                        brokenUrls += address
+                        url = null
+                    } else {
+                        isLoaded = true
+                    }
+                },
+                onError = {
+                    // Without a network the picture may still be there.
+                    if (it.result.throwable !is IOException) brokenUrls += address
+                    url = SiteIcon.fallbackFor(address)?.skipBroken()
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
+}
+
+private fun String.skipBroken(): String? = when {
+    isEmpty() -> null
+    this !in brokenUrls -> this
+    else -> SiteIcon.fallbackFor(this)?.takeIf { it !in brokenUrls }
+}
+
+private fun AsyncImagePainter.State.Success.isTooSmall(url: String) =
+    SiteIcon.isSmall(url) && result.image.width < SiteIcon.MIN_SIZE_PX
+
+/** First letters of two words, or two letters of a single word. Numbers are used only when there are no letters. */
+internal fun String.initials(): String {
+    val words = split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotEmpty)
+    val chosen = words.filter { it.first().isLetter() }.ifEmpty { words }
+    val letters = if (chosen.size > 1) chosen.map { it.first() } else chosen.firstOrNull().orEmpty().toList()
+    return letters.take(LETTER_COUNT).joinToString("").uppercase()
 }

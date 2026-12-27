@@ -47,7 +47,7 @@ With any internet connection, the server receives your IP address and technical 
 |---|---|---|
 | [Radio Browser](https://www.radio-browser.info/) | directory, search, popularity counter | search query, filters, identifier of the station you start |
 | Radio stations and their hosting providers | playback | audio stream request |
-| Websites hosting station logos | displaying images | image request |
+| Websites hosting station logos and the stations' own websites | displaying images | image request |
 | GitHub Pages | list of hidden stations, backup copy of the directory, and these documents | file request |
 
 These servers belong to third parties and operate under their own rules. We do not control what logs they keep.

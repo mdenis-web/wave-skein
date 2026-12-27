@@ -10,6 +10,7 @@ import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.model.unavailableIds
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.player.ShownStations
 import com.waveskein.domain.repository.CatalogSettingsRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
@@ -40,6 +41,7 @@ class StationsViewModel @Inject constructor(
     private val stationFailures: StationFailureRepository,
     private val playStation: PlayStation,
     private val clock: Clock,
+    private val shownStations: ShownStations,
     player: RadioPlayer,
 ) : ViewModel() {
     private data class Request(val query: StationQuery, val attempt: Int = 0, val isRefresh: Boolean = false)
@@ -58,7 +60,10 @@ class StationsViewModel @Inject constructor(
 
     private val catalog = request.filterNotNull().flatMapLatest { current ->
         mutableIsRefreshing.value = current.isRefresh
-        loader.load(current.query, current.isRefresh).onEach { mutableIsRefreshing.value = false }
+        loader.load(current.query, current.isRefresh).onEach { state ->
+            mutableIsRefreshing.value = false
+            if (state is StationsUiState.Loaded) shownStations.stations = state.stations
+        }
     }
 
     val stations: StateFlow<StationsUiState> =

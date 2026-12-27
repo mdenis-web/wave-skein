@@ -1,0 +1,21 @@
+name: Accessibility barrier
+description: Something is hard or impossible to use
+labels: [accessibility]
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What stops you, and on which screen?
+    validations:
+      required: true
+  - type: input
+    id: technology
+    attributes:
+      label: Assistive technology or system setting
+      placeholder: TalkBack, large text, keyboard
+  - type: input
+    id: device
+    attributes:
+      label: App version, phone and Android version
+    validations:
+      required: true

@@ -10,6 +10,8 @@
     <string name="station_current">Selected station</string>
     <string name="station_unavailable">Unavailable</string>
     <string name="favorite">Favorite</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
     <string name="retry">Try again</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>

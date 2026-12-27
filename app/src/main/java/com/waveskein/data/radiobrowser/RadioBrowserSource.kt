@@ -1,6 +1,7 @@
 package com.waveskein.data.radiobrowser
 
 import com.waveskein.domain.model.MAX_AUDIO_BITRATE_KBPS
+import com.waveskein.domain.model.SiteIcon
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.domain.model.StationPage
@@ -125,7 +126,7 @@ internal fun StationDto.toStation(): Station? {
         id = id,
         name = name.trim(),
         streamUrl = streamUrl,
-        faviconUrl = favicon.trim(),
+        faviconUrl = favicon.trim().takeIf { it.startsWith("http", ignoreCase = true) } ?: SiteIcon.of(homepage),
         country = country.trim(),
         countryCode = countryCode.trim().uppercase(),
         languages = language.splitValues(),
