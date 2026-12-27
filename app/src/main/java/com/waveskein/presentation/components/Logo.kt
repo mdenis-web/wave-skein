@@ -113,7 +113,7 @@ fun LogoLockup(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.clearAndSetSemantics { contentDescription = appName },
     ) {
-        LogoMark(Modifier.size(56.dp))
+        LogoMark(Modifier.size(56.dp), lettersProgress = { 1f })
         Text(name, fontSize = 28.sp, letterSpacing = (-1.5).sp, maxLines = 1)
     }
 }
