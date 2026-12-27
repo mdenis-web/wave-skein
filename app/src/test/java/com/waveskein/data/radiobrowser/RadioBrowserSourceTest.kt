@@ -1,9 +1,14 @@
 package com.waveskein.data.radiobrowser
 
+import com.waveskein.InMemoryPreferences
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
 import java.io.IOException
+import kotlin.time.Duration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -15,7 +20,7 @@ import org.junit.Test
 
 class RadioBrowserSourceTest {
     private val api = FakeApi()
-    private val source = RadioBrowserSource(api, ServerPool(api))
+    private val source = RadioBrowserSource(api, createServerPool(api))
 
     @Test
     fun `moves to the next server when one fails`() = runTest {
@@ -33,23 +38,6 @@ class RadioBrowserSourceTest {
 
         assertTrue(source.search(StationQuery(), page = 0).isFailure)
         assertEquals(3, api.searchUrls.size)
-    }
-
-    @Test
-    fun `uses fallback servers when discovery fails`() = runTest {
-        api.serverNames = null
-
-        assertTrue(source.search(StationQuery(), page = 0).isSuccess)
-        assertTrue(api.searchUrls.single().matches(Regex("""https://(de1|de2|fi1|at1)\.api\.radio-browser\.info/.*""")))
-    }
-
-    @Test
-    fun `ignores servers outside the directory domain`() = runTest {
-        api.serverNames = listOf("evil.example.com", "x1.api.radio-browser.info")
-
-        source.search(StationQuery(), page = 0)
-
-        assertEquals("https://x1.api.radio-browser.info/json/stations/search", api.searchUrls.single())
     }
 
     @Test
@@ -146,16 +134,25 @@ class RadioBrowserSourceTest {
     }
 }
 
+internal fun createServerPool(api: RadioBrowserApi) =
+    ServerPool(api, ServerListStore(InMemoryPreferences()), CoroutineScope(Dispatchers.Unconfined))
+
 internal class FakeApi : RadioBrowserApi {
     class Request(val parameters: Map<String, String>, val limit: Int, val offset: Int)
 
     var serverNames: List<String>? = (1..5).map { "s$it.api.radio-browser.info" }
+    var serversDelay = Duration.ZERO
+    val serverUrls = mutableListOf<String>()
     var failingSearches = 0
     var answer: (Request) -> List<StationDto> = { listOf(StationDto(id = "a", url = "http://a")) }
     val searchUrls = mutableListOf<String>()
     val requests = mutableListOf<Request>()
 
-    override suspend fun servers(url: String) = serverNames?.map(::ServerDto) ?: throw IOException()
+    override suspend fun servers(url: String): List<ServerDto> {
+        serverUrls += url
+        delay(serversDelay)
+        return serverNames?.map(::ServerDto) ?: throw IOException()
+    }
 
     override suspend fun search(
         url: String,
