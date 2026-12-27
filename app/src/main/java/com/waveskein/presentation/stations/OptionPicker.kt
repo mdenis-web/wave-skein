@@ -47,10 +47,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.waveskein.R
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.presentation.components.GradientButton
+import com.waveskein.presentation.components.ScreenDialog
+import com.waveskein.presentation.components.isTooLowScreen
+import com.waveskein.presentation.components.isWideScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
 
 /** Several values out of a long list. */
@@ -65,49 +67,72 @@ fun OptionPicker(
     var pending by rememberSaveable { mutableStateOf(selected) }
     var text by rememberSaveable { mutableStateOf("") }
     val found = remember(options, text) { options.filter { it.label.contains(text.trim(), ignoreCase = true) } }
-    Dialog(onDismiss) {
+    val buttons: @Composable (Modifier) -> Unit = { modifier ->
+        PickerButtons(
+            canReset = pending.isNotEmpty(),
+            onCancel = onDismiss,
+            onReset = { pending = emptyList() },
+            onApply = {
+                onApply(pending)
+                onDismiss()
+            },
+            modifier = modifier,
+        )
+    }
+    ScreenDialog(onDismiss) {
+        val isTooLow = isTooLowScreen()
+        // On a phone on its side only one row and a piece of the list fit above the keyboard.
+        val isOneRow = isTooLow && isWideScreen()
         Surface(
             shape = RoundedCornerShape(24.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.widthIn(max = 360.dp).heightIn(max = 640.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .widthIn(max = if (isOneRow) 640.dp else 360.dp)
+                .heightIn(max = 640.dp),
         ) {
-            Column(Modifier.padding(top = 18.dp, bottom = 10.dp)) {
-                Text(
-                    text = stringResource(title),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
-                )
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = {
-                        Text(stringResource(R.string.filter_find), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                )
+            Column(if (isTooLow) Modifier else Modifier.padding(top = 18.dp, bottom = 10.dp)) {
+                if (!isTooLow) {
+                    Text(
+                        text = stringResource(title),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    FindField(text, onChange = { text = it }, Modifier.weight(1f))
+                    if (isOneRow) buttons(Modifier.padding(end = 12.dp))
+                }
                 OptionList(found, pending, onChange = { pending = it }, Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.filter_selected, pending.size, StationFilter.MAX_VALUES_PER_FIELD),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                )
-                PickerButtons(
-                    canReset = pending.isNotEmpty(),
-                    onCancel = onDismiss,
-                    onReset = { pending = emptyList() },
-                    onApply = {
-                        onApply(pending)
-                        onDismiss()
-                    },
-                )
+                if (!isTooLow) SelectedCount(pending.size)
+                if (!isOneRow) buttons(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
             }
         }
     }
+}
+
+@Composable
+private fun FindField(text: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = text,
+        onValueChange = onChange,
+        placeholder = { Text(stringResource(R.string.filter_find), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+    )
+}
+
+@Composable
+private fun SelectedCount(count: Int) {
+    Text(
+        text = stringResource(R.string.filter_selected, count, StationFilter.MAX_VALUES_PER_FIELD),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
@@ -134,10 +159,16 @@ private fun OptionList(
 }
 
 @Composable
-private fun PickerButtons(canReset: Boolean, onCancel: () -> Unit, onReset: () -> Unit, onApply: () -> Unit) {
+private fun PickerButtons(
+    canReset: Boolean,
+    onCancel: () -> Unit,
+    onReset: () -> Unit,
+    onApply: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.End,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+        modifier = modifier,
     ) {
         TextButton(onCancel) { Text(stringResource(R.string.cancel)) }
         TextButton(onReset, enabled = canReset) { Text(stringResource(R.string.reset)) }
