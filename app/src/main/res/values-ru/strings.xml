@@ -9,6 +9,8 @@
     <string name="station_current">Выбранная станция</string>
     <string name="station_unavailable">Недоступна</string>
     <string name="favorite">В избранном</string>
+    <string name="favorite_add">Добавить в избранное</string>
+    <string name="favorite_remove">Удалить из избранного</string>
     <string name="retry">Повторить</string>
     <string name="play">Слушать</string>
     <string name="pause">Пауза</string>

@@ -1,5 +1,6 @@
 package com.waveskein.data.playback
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -27,14 +29,22 @@ import com.waveskein.R
 import com.waveskein.data.USER_AGENT
 import com.waveskein.data.appearance.withAppLanguage
 import com.waveskein.data.network.AndroidNetworkMonitor
+import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
+import com.waveskein.domain.repository.StationRepository
+import com.waveskein.domain.usecase.FindNeighborStation
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @OptIn(UnstableApi::class)
 @AndroidEntryPoint
@@ -45,7 +55,17 @@ class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var network: AndroidNetworkMonitor
 
+    @Inject
+    lateinit var favorites: FavoriteRepository
+
+    @Inject
+    lateinit var stations: StationRepository
+
+    @Inject
+    lateinit var findNeighborStation: FindNeighborStation
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val switching = Mutex()
     private var session: MediaSession? = null
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.withAppLanguage())
@@ -71,11 +91,19 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        session = MediaSession.Builder(this, player)
+        val sessionPlayer = StationPlayer(player) { isNext -> scope.launch { switchStation(player, isNext) } }
+        val callback = SessionCallback(
+            ownPackage = packageName,
+            onStop = ::closeApp,
+            onFavorite = { item -> scope.launch { favorites.toggle(item.toStation()) } },
+        )
+        val newSession = MediaSession.Builder(this, sessionPlayer)
             .setSessionActivity(openApp)
-            .setCallback(SessionCallback(packageName))
-            .setMediaButtonPreferences(listOf(stopButton()))
+            .setCallback(callback)
+            .setMediaButtonPreferences(buttons(isFavorite = false))
             .build()
+        session = newSession
+        scope.launch { showFavoriteMark(player, newSession) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -90,10 +118,47 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    private fun stopButton() = CommandButton.Builder(CommandButton.ICON_STOP)
-        .setDisplayName(getString(R.string.stop))
-        .setSessionCommand(STOP)
-        .build()
+    private suspend fun switchStation(player: Player, isNext: Boolean) = switching.withLock {
+        val current = player.currentMediaItem ?: return@withLock
+        val station = findNeighborStation(current.mediaId, isNext) ?: return@withLock
+        // The user may have stopped the radio while the list was loading.
+        if (player.currentMediaItem == null) return@withLock
+        player.setMediaItem(station.toMediaItem().toPlayable())
+        player.prepare()
+        player.play()
+        scope.launch { stations.reportClick(station.id) }
+    }
+
+    private suspend fun showFavoriteMark(player: Player, session: MediaSession) {
+        val stationId = MutableStateFlow(player.currentMediaItem?.mediaId)
+        player.addListener(
+            object : Player.Listener {
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    stationId.value = mediaItem?.mediaId
+                }
+            },
+        )
+        combine(stationId, favorites.favorites) { id, saved -> saved.any { it.id == id } }
+            .distinctUntilChanged()
+            .collect { session.setMediaButtonPreferences(buttons(it)) }
+    }
+
+    private fun closeApp() {
+        getSystemService(ActivityManager::class.java).appTasks.forEach { it.finishAndRemoveTask() }
+        pauseAllPlayersAndStopSelf()
+    }
+
+    /** The system puts them on the sides of "Previous", "Pause" and "Next", so two of them keep the row in balance. */
+    private fun buttons(isFavorite: Boolean) = listOf(
+        CommandButton.Builder(CommandButton.ICON_STOP)
+            .setDisplayName(getString(R.string.stop))
+            .setSessionCommand(STOP)
+            .build(),
+        CommandButton.Builder(if (isFavorite) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+            .setDisplayName(getString(if (isFavorite) R.string.favorite_remove else R.string.favorite_add))
+            .setSessionCommand(FAVORITE)
+            .build(),
+    )
 
     private fun createPlayer(retryPolicy: LiveStreamRetryPolicy): ExoPlayer {
         // Stations often redirect from HTTPS to HTTP and back.
@@ -114,17 +179,24 @@ class PlaybackService : MediaSessionService() {
     }
 }
 
-/** Unlike the player command, it also removes the station together with its notification. */
+/** Unlike the player command, it also removes the notification and closes the app. */
 private val STOP = SessionCommand("com.waveskein.STOP", Bundle.EMPTY)
+
+/** Adds the station to favorites or removes it. */
+private val FAVORITE = SessionCommand("com.waveskein.FAVORITE", Bundle.EMPTY)
 
 /** Lets other apps control playback, but only this app can choose what to play. */
 @OptIn(UnstableApi::class)
-private class SessionCallback(private val ownPackage: String) : MediaSession.Callback {
+private class SessionCallback(
+    private val ownPackage: String,
+    private val onStop: () -> Unit,
+    private val onFavorite: (MediaItem) -> Unit,
+) : MediaSession.Callback {
     override fun onConnectAsync(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
     ): ListenableFuture<ConnectionResult> {
-        val commands = ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(STOP).build()
+        val commands = ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(STOP).add(FAVORITE).build()
         return Futures.immediateFuture(
             ConnectionResult.AcceptedResultBuilder(session, controller).setAvailableSessionCommands(commands).build(),
         )
@@ -136,9 +208,17 @@ private class SessionCallback(private val ownPackage: String) : MediaSession.Cal
         customCommand: SessionCommand,
         args: Bundle,
     ): ListenableFuture<SessionResult> {
-        if (customCommand != STOP) return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
-        session.player.stop()
-        session.player.clearMediaItems()
+        when (customCommand) {
+            STOP -> {
+                session.player.stop()
+                session.player.clearMediaItems()
+                onStop()
+            }
+
+            FAVORITE -> session.player.currentMediaItem?.let(onFavorite)
+
+            else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+        }
         return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
     }
 

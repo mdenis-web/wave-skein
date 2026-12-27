@@ -22,6 +22,7 @@ import com.waveskein.R
 import com.waveskein.core.error.ErrorReporter
 import com.waveskein.domain.model.HiddenStations
 import com.waveskein.domain.model.Station
+import com.waveskein.domain.player.ShownStations
 import com.waveskein.domain.usecase.PlayStation
 import com.waveskein.presentation.FakeCatalogSettings
 import com.waveskein.presentation.FakeFailures
@@ -125,6 +126,7 @@ class StationsScreenTest {
             favorites = FakeFavorites(),
             stationFailures = failures,
             playStation = PlayStation(player, stations),
+            shownStations = ShownStations(),
             clock = clock,
             player = player,
         )
