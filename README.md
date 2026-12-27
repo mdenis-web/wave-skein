@@ -76,6 +76,10 @@ and checks its signature. `./gradlew bundleRelease` builds a bundle for a store.
 
 The texts and pictures of the store page are in `fastlane/metadata/android/`.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 The source code is licensed under [GPL-3.0](LICENSE). The license does not cover the WaveSkein

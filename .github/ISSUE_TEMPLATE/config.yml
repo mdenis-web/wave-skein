@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wrong station details
+    url: https://www.radio-browser.info/
+    about: Names, addresses and pictures of stations come from Radio Browser. Correct them there.
+  - name: Request from a rights holder
+    url: https://mdenis-web.github.io/wave-skein/legal/copyright-policy.en
+    about: How to ask us to hide a station or its logo.
