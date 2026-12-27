@@ -1,9 +1,12 @@
 package com.waveskein.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
@@ -13,10 +16,16 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** Data that stays on this device and is not backed up. */
-@Database(entities = [CachedStationEntity::class, SearchHistoryEntity::class], version = 1)
+@Database(
+    entities = [CachedStationEntity::class, CatalogCopyEntity::class, SearchHistoryEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(ListConverter::class)
 abstract class CacheDatabase : RoomDatabase() {
     abstract fun stations(): CachedStationDao
+
+    abstract fun catalogCopy(): CatalogCopyDao
 
     abstract fun searchHistory(): SearchHistoryDao
 }
@@ -39,6 +48,38 @@ interface CachedStationDao {
     suspend fun clear()
 
     @Query("SELECT COALESCE(SUM(LENGTH(CAST(id || name || streamUrl || faviconUrl || tags AS BLOB))), 0) FROM stations")
+    suspend fun sizeBytes(): Long
+}
+
+/** Kept apart from the stations of recent searches, which are removed after a day. */
+@Entity(tableName = "catalog_copy", primaryKeys = ["id"])
+data class CatalogCopyEntity(@Embedded val station: StationFields, val savedAtMs: Long)
+
+@Dao
+interface CatalogCopyDao {
+    @Query("SELECT * FROM catalog_copy")
+    suspend fun getAll(): List<CatalogCopyEntity>
+
+    /** Null when there is no copy. */
+    @Query("SELECT MAX(savedAtMs) FROM catalog_copy")
+    suspend fun savedAtMs(): Long?
+
+    @Transaction
+    suspend fun replaceAll(stations: List<CatalogCopyEntity>) {
+        clear()
+        insert(stations)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(stations: List<CatalogCopyEntity>)
+
+    @Query("DELETE FROM catalog_copy")
+    suspend fun clear()
+
+    @Query(
+        "SELECT COALESCE(SUM(LENGTH(CAST(id || name || streamUrl || faviconUrl || tags AS BLOB))), 0) " +
+            "FROM catalog_copy",
+    )
     suspend fun sizeBytes(): Long
 }
 

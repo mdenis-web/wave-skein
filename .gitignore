@@ -12,6 +12,9 @@
 # Private working documents
 /ia-docs/
 
+# Made by scripts/build-catalog-copy.py
+/docs/catalog/
+
 # Secrets
 *.jks
 *.keystore

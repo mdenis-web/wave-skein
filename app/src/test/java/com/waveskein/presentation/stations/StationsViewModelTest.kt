@@ -218,6 +218,67 @@ class StationsViewModelTest {
     }
 
     @Test
+    fun `the copy is shown when the directory keeps silent and gives way to its answer`() = runTest(dispatcher) {
+        val fromCopy = station.copy(id = "b")
+        repository.copy = listOf(fromCopy)
+        repository.delayMs = 10_000
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.stations.collect {} }
+
+        advanceTimeBy(2_900)
+        assertEquals(StationsUiState.Loading, viewModel.stations.value)
+        advanceTimeBy(200)
+        assertEquals(StationsUiState.Loaded(listOf(fromCopy)), viewModel.stations.value)
+
+        advanceUntilIdle()
+        assertEquals(StationsUiState.Loaded(listOf(station)), viewModel.stations.value)
+    }
+
+    @Test
+    fun `stations from the copy are not shuffled again when the directory fails`() = runTest(dispatcher) {
+        val shown = listOf(station.copy(id = "b"), station.copy(id = "c"))
+        settings.settings = CatalogSettings(StationSort.RANDOM)
+        repository.result = Result.failure(IOException())
+        repository.copy = shown
+        repository.delayMs = 10_000
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.stations.collect {} }
+        advanceTimeBy(3_100)
+
+        repository.copy = shown.reversed()
+        advanceUntilIdle()
+
+        assertEquals(StationsUiState.Loaded(shown), viewModel.stations.value)
+        assertEquals(AppError.DIRECTORY_UNAVAILABLE, errors.errors.first())
+    }
+
+    @Test
+    fun `the first copy is downloaded when the directory is not available`() = runTest(dispatcher) {
+        repository.result = Result.failure(IOException())
+        repository.copyToDownload = listOf(station)
+
+        assertEquals(StationsUiState.Loaded(listOf(station)), startViewModel().stations.value)
+        assertEquals(AppError.DIRECTORY_UNAVAILABLE, errors.errors.first())
+    }
+
+    @Test
+    fun `saved stations are on the screen while the copy is downloaded`() = runTest(dispatcher) {
+        val fromCopy = station.copy(id = "b")
+        repository.result = Result.failure(IOException())
+        repository.saved = listOf(station)
+        repository.copyToDownload = listOf(fromCopy)
+        repository.delayMs = 1_000
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.stations.collect {} }
+
+        advanceTimeBy(1_500)
+        assertEquals(StationsUiState.Loaded(listOf(station)), viewModel.stations.value)
+
+        advanceUntilIdle()
+        assertEquals(StationsUiState.Loaded(listOf(station, fromCopy)), viewModel.stations.value)
+    }
+
+    @Test
     fun `refresh keeps the list on the screen`() = runTest(dispatcher) {
         val viewModel = startViewModel()
         repository.delayMs = 1_000
@@ -275,6 +336,8 @@ class StationsViewModelTest {
 private class FakeRepository(station: Station) : StationRepository {
     var result = Result.success(listOf(station))
     var saved = emptyList<Station>()
+    var copy = emptyList<Station>()
+    var copyToDownload = emptyList<Station>()
     var delayMs = 0L
     var hasMore = false
     val requests = mutableListOf<Pair<StationQuery, Int>>()
@@ -287,6 +350,14 @@ private class FakeRepository(station: Station) : StationRepository {
     }
 
     override suspend fun searchSaved(query: StationQuery) = saved
+
+    override suspend fun searchOffline(query: StationQuery) = saved + copy
+
+    override suspend fun updateOfflineCopy(): Boolean {
+        delay(delayMs)
+        copy = copy + copyToDownload
+        return copyToDownload.isNotEmpty()
+    }
 
     override suspend fun reportClick(stationId: String) {
         clicks += stationId

@@ -1,7 +1,11 @@
 package com.waveskein.data
 
+import com.waveskein.data.catalogcopy.CatalogCopy
+import com.waveskein.data.catalogcopy.FakeCatalogCopyApi
+import com.waveskein.data.catalogcopy.FakeCatalogCopyDao
 import com.waveskein.data.local.CachedStationDao
 import com.waveskein.data.local.CachedStationEntity
+import com.waveskein.data.local.CatalogCopyEntity
 import com.waveskein.data.local.FavoriteDao
 import com.waveskein.data.local.FavoriteEntity
 import com.waveskein.data.local.StationFields
@@ -19,6 +23,8 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -26,16 +32,19 @@ import org.junit.Test
 
 class CachingStationRepositoryTest {
     private val now = Instant.parse("2026-12-24T12:00:00Z")
+    private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private val api = FakeApi()
+    private val copy = FakeCatalogCopyDao()
     private val cache = FakeCache()
     private val favorites = FakeFavoriteDao()
     private val hidden = FakeHiddenStationRepository()
     private val repository = CachingStationRepository(
         source = RadioBrowserSource(api, createServerPool(api)),
         cache = cache,
+        catalogCopy = CatalogCopy(FakeCatalogCopyApi(), copy, CoroutineScope(Dispatchers.Unconfined), clock),
         favorites = favorites,
         hiddenStations = hidden,
-        clock = Clock.fixed(now, ZoneOffset.UTC),
+        clock = clock,
     )
 
     @Test
@@ -70,6 +79,17 @@ class CachingStationRepositoryTest {
 
         assertEquals(listOf("b", "a"), repository.searchSaved(query).map { it.id })
         assertEquals(4, repository.searchSaved(StationQuery()).size)
+    }
+
+    @Test
+    fun `offline search adds the copy, prefers recent stations and leaves out hidden ones`() = runTest {
+        fun inCopy(id: String, name: String) = CatalogCopyEntity(Station(id, name, "http://$id").toFields(), 0)
+        cache.rows = listOf(saved(Station("a", "New name", "http://a")))
+        copy.rows = listOf(inCopy("a", "Old name"), inCopy("b", "Name B"), inCopy("c", "Name C"), inCopy("d", "Jazz"))
+        hidden.hidden.value = HiddenStations(stationIds = setOf("c"))
+
+        assertEquals(listOf("New name", "Name B"), repository.searchOffline(StationQuery("name")).map { it.name })
+        assertEquals(listOf("New name"), repository.searchSaved(StationQuery("name")).map { it.name })
     }
 
     @Test

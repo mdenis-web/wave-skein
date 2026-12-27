@@ -27,6 +27,9 @@ object DatabaseModule {
     fun cachedStationDao(database: CacheDatabase): CachedStationDao = database.stations()
 
     @Provides
+    fun catalogCopyDao(database: CacheDatabase): CatalogCopyDao = database.catalogCopy()
+
+    @Provides
     fun searchHistoryDao(database: CacheDatabase): SearchHistoryDao = database.searchHistory()
 
     @Provides

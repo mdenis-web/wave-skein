@@ -1,6 +1,10 @@
 # Published files
 
 GitHub Pages serves this folder at `https://mdenis-web.github.io/wave-skein/`.
+The [Pages workflow](../.github/workflows/pages.yml) publishes it after a change in `master` and once a day.
+It needs **Settings → Pages → Source: GitHub Actions**.
+
+GitHub turns off daily runs after 60 days without activity in the repository. Then enable the workflow again in **Actions**.
 
 ## blocked-stations.json
 
@@ -20,6 +24,12 @@ The app reads the file at most once a day.
 - `hide`: `station` hides the station everywhere and stops it, `logo` hides only its picture.
 
 Do not add names of people who asked for the change: the file is public.
+
+## catalog/stations.jsonl.gz
+
+The 20,000 most popular working stations of Radio Browser, without the hidden ones.
+The workflow makes the file with [build-catalog-copy.py](../scripts/build-catalog-copy.py), and it is not kept in Git.
+The app downloads it when no directory server answers, at most once a week.
 
 ## legal
 

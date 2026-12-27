@@ -52,6 +52,10 @@ private object SavedStations : StationRepository {
 
     override suspend fun searchSaved(query: StationQuery) = query.applyTo(stations)
 
+    override suspend fun searchOffline(query: StationQuery) = searchSaved(query)
+
+    override suspend fun updateOfflineCopy() = false
+
     override suspend fun reportClick(stationId: String) = Unit
 }
 

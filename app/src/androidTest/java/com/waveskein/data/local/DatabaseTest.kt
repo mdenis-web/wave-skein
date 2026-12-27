@@ -84,6 +84,19 @@ class DatabaseTest {
     }
 
     @Test
+    fun newCatalogCopyReplacesTheOldOne() = runTest {
+        val dao = cacheDatabase.catalogCopy()
+        assertEquals(null, dao.savedAtMs())
+
+        dao.replaceAll(listOf(CatalogCopyEntity(jazz.toFields(), 1)))
+        dao.replaceAll(listOf(CatalogCopyEntity(rock.toFields(), 2)))
+
+        assertEquals(listOf(rock), dao.getAll().map { it.station.toDomain() })
+        assertEquals(2L, dao.savedAtMs())
+        assertTrue(dao.sizeBytes() > 0)
+    }
+
+    @Test
     fun clearedCacheIsEmptyAndTakesNoSpace() = runTest {
         val dao = cacheDatabase.stations()
         assertEquals(0, dao.sizeBytes())
