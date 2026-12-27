@@ -27,7 +27,7 @@ The app stores the following on your device:
 - favorite stations;
 - settings: theme, language, selected filters, and sort order;
 - recent search queries;
-- a temporary copy of the directory and station images;
+- temporary copies of the directory and station images;
 - marks on stations that failed to start;
 - a list of directory servers, starting with the one that answered last;
 - a record that you accepted the disclaimer, including the confirmation that you are 18 or older;
@@ -48,7 +48,7 @@ With any internet connection, the server receives your IP address and technical 
 | [Radio Browser](https://www.radio-browser.info/) | directory, search, popularity counter | search query, filters, identifier of the station you start |
 | Radio stations and their hosting providers | playback | audio stream request |
 | Websites hosting station logos | displaying images | image request |
-| GitHub Pages | list of hidden stations and these documents | file request |
+| GitHub Pages | list of hidden stations, backup copy of the directory, and these documents | file request |
 
 These servers belong to third parties and operate under their own rules. We do not control what logs they keep.
 
@@ -81,7 +81,7 @@ These servers belong to third parties and operate under their own rules. We do n
 
 ## 6. Retention and deletion
 
-- **On your device:** you can clear the temporary copy of the directory and the search history in the app settings. All data is deleted when you clear the app's data or uninstall the app. You can delete the backup in your Google account settings.
+- **On your device:** you can clear the temporary copies of the directory and the search history in the app settings. All data is deleted when you clear the app's data or uninstall the app. You can delete the backup in your Google account settings.
 - **Emails:** we keep them for no longer than 12 months after the conversation ends. Rights holders' requests are kept for as long as needed to carry out the request and handle disputes.
 - **Deleting correspondence:** write to waveskein@gmail.com from the same address, and we will delete it within 30 days unless the law requires us to keep it.
 

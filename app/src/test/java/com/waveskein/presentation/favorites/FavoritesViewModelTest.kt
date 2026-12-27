@@ -170,6 +170,10 @@ private object NoStations : StationRepository {
 
     override suspend fun searchSaved(query: StationQuery) = emptyList<Station>()
 
+    override suspend fun searchOffline(query: StationQuery) = searchSaved(query)
+
+    override suspend fun updateOfflineCopy() = false
+
     override suspend fun reportClick(stationId: String) = Unit
 }
 

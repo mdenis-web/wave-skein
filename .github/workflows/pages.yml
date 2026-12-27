@@ -1,0 +1,54 @@
+name: Pages
+
+# Publishes docs/ and a daily copy of the station directory, which is too large to be committed every day.
+on:
+  push:
+    branches: [master]
+    paths: ["docs/**", "scripts/build-catalog-copy.py", ".github/workflows/pages.yml"]
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A change of the documents must go out even when the directory does not answer, so it keeps the published copy.
+      # A daily run fails instead: the site stays as it is, and the failure is visible.
+      - name: Copy the station directory
+        env:
+          COPY: docs/catalog/stations.jsonl.gz
+          PUBLISHED: https://mdenis-web.github.io/wave-skein/catalog/stations.jsonl.gz
+        run: |
+          python3 scripts/build-catalog-copy.py "$COPY" && exit 0
+          [ "$GITHUB_EVENT_NAME" = push ] || exit 1
+          mkdir -p docs/catalog
+          curl -sSfL -o "$COPY" "$PUBLISHED" || { rm -f "$COPY"; echo "::warning::The site has no station copy"; }
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: docs
+          destination: _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

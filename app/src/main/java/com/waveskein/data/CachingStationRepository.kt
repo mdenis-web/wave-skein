@@ -1,6 +1,7 @@
 package com.waveskein.data
 
 import android.database.sqlite.SQLiteException
+import com.waveskein.data.catalogcopy.CatalogCopy
 import com.waveskein.data.local.CachedStationDao
 import com.waveskein.data.local.CachedStationEntity
 import com.waveskein.data.local.FavoriteDao
@@ -14,13 +15,16 @@ import com.waveskein.domain.repository.StationRepository
 import java.time.Clock
 import java.time.Duration
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 /** Searches the online directory and saves what it found for the time without a network. */
 class CachingStationRepository @Inject constructor(
     private val source: RadioBrowserSource,
     private val cache: CachedStationDao,
+    private val catalogCopy: CatalogCopy,
     private val favorites: FavoriteDao,
     private val hiddenStations: HiddenStationRepository,
     private val clock: Clock,
@@ -28,8 +32,20 @@ class CachingStationRepository @Inject constructor(
     override suspend fun search(query: StationQuery, page: Int): Result<StationPage> =
         source.search(query, page).onSuccess { save(it.stations) }
 
-    override suspend fun searchSaved(query: StationQuery): List<Station> = try {
-        query.applyTo(hiddenStations.hidden.first().applyTo(cache.getAll().map { it.station.toDomain() }))
+    override suspend fun searchSaved(query: StationQuery): List<Station> = query.applyToAllowed(savedStations())
+
+    override suspend fun searchOffline(query: StationQuery): List<Station> = withContext(Dispatchers.Default) {
+        // Recent stations are fresher, so they replace the same ones from the copy.
+        query.applyToAllowed((savedStations() + catalogCopy.getAll()).distinctBy { it.id })
+    }
+
+    override suspend fun updateOfflineCopy(): Boolean = catalogCopy.update()
+
+    private suspend fun StationQuery.applyToAllowed(stations: List<Station>) =
+        applyTo(hiddenStations.hidden.first().applyTo(stations))
+
+    private suspend fun savedStations(): List<Station> = try {
+        cache.getAll().map { it.station.toDomain() }
     } catch (e: SQLiteException) {
         Timber.w(e, "Could not read saved stations")
         emptyList()

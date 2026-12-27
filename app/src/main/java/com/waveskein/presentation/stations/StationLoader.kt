@@ -12,14 +12,18 @@ import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
 import java.time.Clock
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withTimeoutOrNull
 
-/** Loads the station list page by page, and takes the saved stations when the directory does not answer. */
+/** Loads the station list page by page, and takes the stations from the device when the directory does not answer. */
 class StationLoader @Inject constructor(
     private val repository: StationRepository,
     private val stationFailures: StationFailureRepository,
@@ -38,11 +42,16 @@ class StationLoader @Inject constructor(
         }
 
     private fun loadAll(query: StationQuery, isRefresh: Boolean): Flow<StationsUiState> = flow {
-        if (!isRefresh) emit(whileLoading(query))
-        repository.search(query, page = 0).fold(
-            onSuccess = { emitPages(query, it) },
-            onFailure = { emit(savedOrFailed(query)) },
-        )
+        val start = if (isRefresh) null else whileLoading(query).also { emit(it) }
+        var isShown = false
+        val answer = coroutineScope {
+            val request = async { repository.search(query, page = 0) }
+            if (start == StationsUiState.Loading && withTimeoutOrNull(PATIENCE) { request.join() } == null) {
+                isShown = emitFound(query)
+            }
+            request.await()
+        }
+        answer.fold(onSuccess = { emitPages(query, it) }, onFailure = { emitOffline(query, isShown) })
     }
 
     fun requestNextPage() {
@@ -70,7 +79,7 @@ class StationLoader @Inject constructor(
                 onSuccess = { state + it },
                 onFailure = {
                     // An empty list has no row that could show the failure.
-                    if (state.stations.isEmpty()) return emit(savedOrFailed(query))
+                    if (state.stations.isEmpty()) return emitOffline(query)
                     state.copy(nextPage = NextPage.FAILED)
                 },
             )
@@ -87,17 +96,31 @@ class StationLoader @Inject constructor(
         )
     }
 
-    private suspend fun savedOrFailed(query: StationQuery): StationsUiState {
+    /** When the stations are on the screen already, they stay: a random list would be shuffled again. */
+    private suspend fun FlowCollector<StationsUiState>.emitOffline(query: StationQuery, isShown: Boolean = false) {
         val error = if (network.isOnline()) AppError.DIRECTORY_UNAVAILABLE else AppError.NO_CONNECTION
-        val saved = repository.searchSaved(query)
-        if (saved.isEmpty()) return StationsUiState.Failed(error)
-        errors.report(error)
-        return StationsUiState.Loaded(saved.unavailableLast())
+        val isShownAtOnce = isShown || emitFound(query)
+        if (isShownAtOnce) errors.report(error)
+        val isShownLater = repository.updateOfflineCopy() && emitFound(query)
+        if (isShownAtOnce) return
+        if (isShownLater) errors.report(error) else emit(StationsUiState.Failed(error))
+    }
+
+    /** Returns false when the device has no such stations. */
+    private suspend fun FlowCollector<StationsUiState>.emitFound(query: StationQuery): Boolean {
+        val stations = repository.searchOffline(query)
+        if (stations.isNotEmpty()) emit(StationsUiState.Loaded(stations.unavailableLast()))
+        return stations.isNotEmpty()
     }
 
     /** The order is set once per page, so that a row does not jump away right after a tap. */
     private suspend fun List<Station>.unavailableLast(): List<Station> {
         val unavailable = stationFailures.failures.first().unavailableIds(clock.instant())
         return sortedBy { it.id in unavailable }
+    }
+
+    private companion object {
+        /** By this time every directory server has been asked. A blocked one may keep silent much longer. */
+        val PATIENCE = 3.seconds
     }
 }

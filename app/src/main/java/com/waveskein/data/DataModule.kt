@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
+import com.waveskein.data.catalogcopy.CatalogCopyApi
 import com.waveskein.data.favoritesfile.DocumentFavoritesTransfer
 import com.waveskein.data.hiddenstations.HiddenStationsApi
 import com.waveskein.data.local.RoomFavoriteRepository
@@ -44,6 +45,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 internal const val USER_AGENT = "WaveSkein/${BuildConfig.VERSION_NAME} (Android; waveskein@gmail.com)"
 
 private const val CALL_TIMEOUT_SECONDS = 15L
+private const val DOWNLOAD_TIMEOUT_MINUTES = 3L
 
 /** Data that makes sense only on this device and is not backed up. */
 @Qualifier
@@ -106,12 +108,15 @@ abstract class DataModule {
 
         @Provides
         @Singleton
-        fun retrofit(): Retrofit {
-            val client = OkHttpClient.Builder()
-                .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .addInterceptor { chain ->
-                    chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
-                }.build()
+        fun httpClient(): OkHttpClient = OkHttpClient.Builder()
+            .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
+            }.build()
+
+        @Provides
+        @Singleton
+        fun retrofit(client: OkHttpClient): Retrofit {
             val json = Json { ignoreUnknownKeys = true }
             return Retrofit.Builder()
                 .baseUrl("https://all.api.radio-browser.info/")
@@ -127,5 +132,13 @@ abstract class DataModule {
         @Provides
         @Singleton
         fun hiddenStationsApi(retrofit: Retrofit): HiddenStationsApi = retrofit.create(HiddenStationsApi::class.java)
+
+        /** The file has about 2 MB, so on a slow network it needs more time than other requests. */
+        @Provides
+        @Singleton
+        fun catalogCopyApi(retrofit: Retrofit, client: OkHttpClient): CatalogCopyApi = retrofit.newBuilder()
+            .client(client.newBuilder().callTimeout(DOWNLOAD_TIMEOUT_MINUTES, TimeUnit.MINUTES).build())
+            .build()
+            .create(CatalogCopyApi::class.java)
     }
 }
