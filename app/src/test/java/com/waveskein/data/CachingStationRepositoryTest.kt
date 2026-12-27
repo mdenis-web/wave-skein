@@ -8,7 +8,7 @@ import com.waveskein.data.local.StationFields
 import com.waveskein.data.local.toFields
 import com.waveskein.data.radiobrowser.FakeApi
 import com.waveskein.data.radiobrowser.RadioBrowserSource
-import com.waveskein.data.radiobrowser.ServerPool
+import com.waveskein.data.radiobrowser.createServerPool
 import com.waveskein.domain.model.HiddenStations
 import com.waveskein.domain.model.Station
 import com.waveskein.domain.model.StationFilter
@@ -31,7 +31,7 @@ class CachingStationRepositoryTest {
     private val favorites = FakeFavoriteDao()
     private val hidden = FakeHiddenStationRepository()
     private val repository = CachingStationRepository(
-        source = RadioBrowserSource(api, ServerPool(api)),
+        source = RadioBrowserSource(api, createServerPool(api)),
         cache = cache,
         favorites = favorites,
         hiddenStations = hidden,

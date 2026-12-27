@@ -6,7 +6,7 @@ permalink: /legal/privacy-policy.en/
 
 # WaveSkein Privacy Policy
 
-- **Effective date:** December 25, 2026
+- **Effective date:** December 27, 2026
 - **Developer:** Denis Mironenko
 - **Contact:** waveskein@gmail.com
 
@@ -29,6 +29,7 @@ The app stores the following on your device:
 - recent search queries;
 - a temporary copy of the directory and station images;
 - marks on stations that failed to start;
+- a list of directory servers, starting with the one that answered last;
 - a record that you accepted the disclaimer, including the confirmation that you are 18 or older;
 - a log of recent errors: time, error type, and station identifier.
 

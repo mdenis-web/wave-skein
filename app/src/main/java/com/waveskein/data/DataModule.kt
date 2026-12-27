@@ -32,6 +32,9 @@ import java.time.Clock
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -45,6 +48,10 @@ private const val CALL_TIMEOUT_SECONDS = 15L
 /** Data that makes sense only on this device and is not backed up. */
 @Qualifier
 annotation class DeviceOnly
+
+/** Work that must not stop together with the screen that started it. */
+@Qualifier
+annotation class ApplicationScope
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -75,6 +82,11 @@ abstract class DataModule {
     companion object {
         @Provides
         fun clock(): Clock = Clock.systemUTC()
+
+        @Provides
+        @Singleton
+        @ApplicationScope
+        fun applicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
         /** The backup rules refer to the file by its name. */
         @Provides

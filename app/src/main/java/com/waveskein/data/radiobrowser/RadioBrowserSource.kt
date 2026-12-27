@@ -8,6 +8,7 @@ import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.model.StationSort
 import com.waveskein.domain.model.sortedBy
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -50,11 +51,15 @@ class RadioBrowserSource @Inject constructor(private val api: RadioBrowserApi, p
     }
 
     suspend fun reportClick(stationId: String) {
-        servers.request { baseUrl -> api.reportClick("$baseUrl/json/url/$stationId") }
+        // A race could count one start of the station twice.
+        servers.request(raceDelay = null) { baseUrl -> api.reportClick("$baseUrl/json/url/$stationId") }
     }
 
-    private suspend fun load(parameters: Map<String, String>, limit: Int, offset: Int) = servers.request { baseUrl ->
-        api.search("$baseUrl/json/stations/search", parameters, limit, offset)
+    private suspend fun load(parameters: Map<String, String>, limit: Int, offset: Int): Result<List<StationDto>> {
+        val raceDelay = if (limit == MERGED_PAGE_SIZE) LARGE_PAGE_RACE_DELAY else RACE_DELAY
+        return servers.request(raceDelay) { baseUrl ->
+            api.search("$baseUrl/json/stations/search", parameters, limit, offset)
+        }
     }
 
     private fun List<Station>.merge(query: StationQuery): List<Station> {
@@ -101,6 +106,10 @@ class RadioBrowserSource @Inject constructor(private val api: RadioBrowserApi, p
         const val PAGE_SIZE = 50
         const val RANDOM_PAGE_SIZE = 100
         const val MERGED_PAGE_SIZE = 500
+
+        /** A little longer than a healthy server needs, so that usually only one server is asked. */
+        val RACE_DELAY = 1.seconds
+        val LARGE_PAGE_RACE_DELAY = 2.5.seconds
     }
 }
 
