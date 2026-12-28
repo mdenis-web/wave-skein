@@ -9,6 +9,7 @@ LISTEN
 • Playback continues in the background and with the screen off
 • Controls in the notification and on the lock screen
 • The current track title, when the station sends it
+• A voice tells you when the internet is lost and when the radio is back, and you can turn it off
 
 KEEP
 • Favorite stations are stored on your device

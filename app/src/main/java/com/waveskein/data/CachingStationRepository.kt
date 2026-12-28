@@ -32,7 +32,9 @@ class CachingStationRepository @Inject constructor(
     override suspend fun search(query: StationQuery, page: Int): Result<StationPage> =
         source.search(query, page).onSuccess { save(it.stations) }
 
-    override suspend fun searchSaved(query: StationQuery): List<Station> = query.applyToAllowed(savedStations())
+    override suspend fun searchSaved(query: StationQuery): List<Station> = withContext(Dispatchers.Default) {
+        query.applyToAllowed(savedStations())
+    }
 
     override suspend fun searchOffline(query: StationQuery): List<Station> = withContext(Dispatchers.Default) {
         // Recent stations are fresher, so they replace the same ones from the copy.

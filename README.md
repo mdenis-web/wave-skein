@@ -84,3 +84,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in
 
 The source code is licensed under [GPL-3.0](LICENSE). The license does not cover the WaveSkein
 name and logo: use a different name and icon for your own versions of the app.
+
+The voices of the connection alert do not belong to real people. They were made with
+[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), a speech model under the Apache 2.0 license.

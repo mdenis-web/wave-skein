@@ -10,6 +10,7 @@ WaveSkein should be usable by everyone. We aim for WCAG 2.2 level AA, applied to
 - Touch targets of at least 48 dp.
 - Keyboard control with visible focus.
 - The "Remove animations" system setting.
+- A voice alert when the radio stops because the internet is lost, so there is no need to look at the screen. It can be turned off.
 - Screens from 320 dp wide, both orientations, tablets and split screen.
 
 Automated tests check contrast and the main screens. See the rules in [AGENTS.md](AGENTS.md).

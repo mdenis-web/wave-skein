@@ -1,6 +1,7 @@
 package com.waveskein.presentation
 
 import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.AlertVoice
 import com.waveskein.domain.model.AppLanguage
 import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.model.CatalogSettings
@@ -12,6 +13,7 @@ import com.waveskein.domain.model.StationFailure
 import com.waveskein.domain.model.StationPage
 import com.waveskein.domain.model.StationQuery
 import com.waveskein.domain.player.RadioPlayer
+import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.CatalogSettingsRepository
@@ -111,6 +113,7 @@ class FakePlayer : RadioPlayer {
 
 fun fakeSettings() = SettingsViewModel(
     appearance = NoAppearance,
+    alertVoices = FakeAlertVoice(),
     cache = NoCache,
     history = FakeHistory("jazz"),
     errorLog = NoErrors,
@@ -126,6 +129,14 @@ private object NoAppearance : AppearanceRepository {
     override fun language() = AppLanguage.SYSTEM
 
     override fun setLanguage(language: AppLanguage) = Unit
+}
+
+private class FakeAlertVoice : AlertVoiceRepository {
+    override val voice = MutableStateFlow(AlertVoice.FEMALE)
+
+    override suspend fun setVoice(voice: AlertVoice) {
+        this.voice.value = voice
+    }
 }
 
 private object NoCache : CacheRepository {

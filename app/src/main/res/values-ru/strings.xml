@@ -192,6 +192,11 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_language">Язык</string>
+    <string name="settings_playback">Воспроизведение</string>
+    <string name="settings_voice">Голосовое оповещение о потере интернета</string>
+    <string name="settings_voice_off">Выключено</string>
+    <string name="settings_voice_female">Женский голос</string>
+    <string name="settings_voice_male">Мужской голос</string>
     <string name="settings_data">Данные на устройстве</string>
     <string name="settings_clear_cache">Очистить кэш</string>
     <string name="settings_cache_size">Занимает %1$s</string>

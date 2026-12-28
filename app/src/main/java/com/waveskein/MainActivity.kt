@@ -13,11 +13,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.waveskein.data.appearance.withAppLanguage
@@ -25,6 +28,7 @@ import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.presentation.main.MainScreen
+import com.waveskein.presentation.splash.LocalIsCovered
 import com.waveskein.presentation.splash.SplashScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,14 +63,23 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(isDark) { showSystemBars(isDark) }
             WaveSkeinTheme(isDark) {
                 var isSplashVisible by rememberSaveable { mutableStateOf(isColdStart) }
+                var isSplashMoving by rememberSaveable { mutableStateOf(isColdStart) }
                 Box {
-                    MainScreen(isCovered = isSplashVisible)
+                    // The screen is prepared behind the splash, but drawing what nobody sees slows the animation down.
+                    Box(Modifier.drawWithContent { if (!isSplashMoving) drawContent() }) {
+                        CompositionLocalProvider(LocalIsCovered provides isSplashMoving) {
+                            MainScreen(isCovered = isSplashVisible)
+                        }
+                    }
                     AnimatedVisibility(
                         visible = isSplashVisible,
                         enter = EnterTransition.None,
                         exit = fadeOut(tween(SPLASH_FADE_MS)),
                     ) {
-                        SplashScreen(onFinish = { isSplashVisible = false })
+                        SplashScreen(
+                            onAnimationEnd = { isSplashMoving = false },
+                            onFinish = { isSplashVisible = false },
+                        )
                     }
                 }
             }

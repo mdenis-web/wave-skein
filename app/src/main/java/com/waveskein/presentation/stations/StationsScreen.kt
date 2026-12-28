@@ -28,6 +28,7 @@ import com.waveskein.R
 import com.waveskein.presentation.components.CenteredMessage
 import com.waveskein.presentation.components.text
 import com.waveskein.presentation.components.title
+import com.waveskein.presentation.splash.LocalIsCovered
 
 @Composable
 fun StationsScreen(modifier: Modifier = Modifier, viewModel: StationsViewModel = hiltViewModel()) {
@@ -53,8 +54,17 @@ fun StationsScreen(modifier: Modifier = Modifier, viewModel: StationsViewModel =
     Column(modifier.fillMaxSize().nestedScroll(scrollWatcher)) {
         AnimatedVisibility(isBarVisible) { FilterBar(query, onOpen = { panel = it }) }
         // A new query starts from the top of the list.
-        key(query) {
-            StationsContent(stations, isRefreshing, playback.stationId, actions, viewModel::onRetry, viewModel::onReset)
+        if (!LocalIsCovered.current) {
+            key(query) {
+                StationsContent(
+                    stations,
+                    isRefreshing,
+                    playback.stationId,
+                    actions,
+                    viewModel::onRetry,
+                    viewModel::onReset,
+                )
+            }
         }
     }
 

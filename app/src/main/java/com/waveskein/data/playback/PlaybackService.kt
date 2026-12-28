@@ -29,6 +29,7 @@ import com.waveskein.R
 import com.waveskein.data.USER_AGENT
 import com.waveskein.data.appearance.withAppLanguage
 import com.waveskein.data.network.AndroidNetworkMonitor
+import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
@@ -42,6 +43,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -64,6 +66,9 @@ class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var findNeighborStation: FindNeighborStation
 
+    @Inject
+    lateinit var alertVoice: AlertVoiceRepository
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val switching = Mutex()
     private var session: MediaSession? = null
@@ -85,6 +90,7 @@ class PlaybackService : MediaSessionService() {
         )
         player.addListener(listener)
         scope.launch { network.onlineNetworks.collect { listener.onNetworkReturned() } }
+        announceConnection(player)
         val openApp = PendingIntent.getActivity(
             this,
             0,
@@ -109,12 +115,13 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        // First, because the voice alert still needs the player to finish.
+        scope.cancel()
         session?.run {
             player.release()
             release()
         }
         session = null
-        scope.cancel()
         super.onDestroy()
     }
 
@@ -127,6 +134,22 @@ class PlaybackService : MediaSessionService() {
         player.prepare()
         player.play()
         scope.launch { stations.reportClick(station.id) }
+    }
+
+    private fun announceConnection(player: Player) {
+        val announcer = ConnectionAnnouncer(
+            scope = scope,
+            isOnline = network::isOnline,
+            voice = { alertVoice.voice.first() },
+            say = { voice, announcement -> say(voice, announcement) },
+            setMuted = { isMuted -> player.volume = if (isMuted) 0f else 1f },
+        )
+        player.addListener(
+            object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) =
+                    announcer.onRadioChange(player.currentMediaItem?.mediaId, player.sound())
+            },
+        )
     }
 
     private suspend fun showFavoriteMark(player: Player, session: MediaSession) {
@@ -184,6 +207,13 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
     }
+}
+
+private fun Player.sound(): RadioSound = when {
+    isPlaying -> RadioSound.PLAYING
+    !playWhenReady || playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE -> RadioSound.IDLE
+    playbackState == Player.STATE_BUFFERING -> RadioSound.WAITING
+    else -> RadioSound.IDLE
 }
 
 /** Unlike the player command, it also removes the notification and closes the app. */

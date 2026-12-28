@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waveskein.core.error.AppError
 import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.AlertVoice
 import com.waveskein.domain.model.AppLanguage
 import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.network.NetworkMonitor
+import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.ErrorLogRepository
@@ -27,6 +29,7 @@ enum class SettingsNotice { CACHE_CLEARED, HISTORY_CLEARED }
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val appearance: AppearanceRepository,
+    private val alertVoices: AlertVoiceRepository,
     private val cache: CacheRepository,
     private val history: SearchHistoryRepository,
     private val errorLog: ErrorLogRepository,
@@ -34,6 +37,9 @@ class SettingsViewModel @Inject constructor(
     private val errors: ErrorReporter,
 ) : ViewModel() {
     val theme: StateFlow<AppTheme> = appearance.theme
+
+    val alertVoice: StateFlow<AlertVoice> = alertVoices.voice
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), AlertVoice.FEMALE)
 
     val hasHistory: StateFlow<Boolean> = history.queries
         .map { it.isNotEmpty() }
@@ -56,7 +62,11 @@ class SettingsViewModel @Inject constructor(
 
     fun onLanguageChange(language: AppLanguage) = appearance.setLanguage(language)
 
-    fun isOnline(): Boolean = network.isOnline()
+    fun onAlertVoiceChange(voice: AlertVoice) {
+        viewModelScope.launch { alertVoices.setVoice(voice) }
+    }
+
+    val isOnline: Boolean get() = network.isOnline()
 
     fun onClearCache() {
         viewModelScope.launch {

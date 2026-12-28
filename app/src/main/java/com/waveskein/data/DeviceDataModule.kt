@@ -5,6 +5,7 @@ import com.waveskein.data.disclaimer.DataStoreDisclaimerRepository
 import com.waveskein.data.errorlog.DataStoreErrorLogRepository
 import com.waveskein.data.hiddenstations.CachedHiddenStationRepository
 import com.waveskein.data.stationfailure.DataStoreStationFailureRepository
+import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.DisclaimerRepository
@@ -25,6 +26,9 @@ abstract class DeviceDataModule {
 
     @Binds
     abstract fun appearanceRepository(implementation: AppearanceStore): AppearanceRepository
+
+    @Binds
+    abstract fun alertVoiceRepository(implementation: DataStoreAlertVoiceRepository): AlertVoiceRepository
 
     @Binds
     abstract fun disclaimerRepository(implementation: DataStoreDisclaimerRepository): DisclaimerRepository
