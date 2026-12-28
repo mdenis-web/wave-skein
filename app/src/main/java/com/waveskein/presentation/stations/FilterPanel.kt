@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.waveskein.R
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.presentation.components.GradientButton
+import com.waveskein.presentation.components.SecondaryButton
 
 private val FieldShape = RoundedCornerShape(14.dp)
 private const val VALUES_IN_SUMMARY = 2
@@ -48,7 +49,7 @@ fun FilterPanel(current: StationFilter, onApply: (StationFilter) -> Unit, onDism
         title = R.string.filter,
         onDismiss = onDismiss,
         footer = { close ->
-            ResetButton(
+            SecondaryButton(
                 text = R.string.reset,
                 onClick = {
                     languages = emptyList()

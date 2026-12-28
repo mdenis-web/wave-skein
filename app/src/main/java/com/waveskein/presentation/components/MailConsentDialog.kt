@@ -5,7 +5,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -22,14 +21,16 @@ internal fun MailConsentDialog(onAgree: () -> Unit, onLinkFailed: () -> Unit, on
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
-                onClick = {
+            DialogButtons(
+                confirm = R.string.consent_agree,
+                onConfirm = {
                     onDismiss()
                     onAgree()
                 },
-            ) { Text(stringResource(R.string.consent_agree)) }
+                dismiss = R.string.cancel,
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
         title = { Text(stringResource(R.string.consent_title), fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             LinkedText(

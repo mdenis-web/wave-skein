@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +47,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.waveskein.R
 import com.waveskein.presentation.components.GradientButton
+import com.waveskein.presentation.components.SecondaryButton
+import com.waveskein.presentation.components.withCaretAtEnd
 
 @Composable
 fun SearchPanel(
@@ -56,7 +59,8 @@ fun SearchPanel(
 ) {
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
-    var text by rememberSaveable { mutableStateOf(current) }
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(current.withCaretAtEnd()) }
+    val text = field.text
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(text) { viewModel.onTextChange(text) }
@@ -73,11 +77,11 @@ fun SearchPanel(
         onDismiss = onDismiss,
         hasTextField = true,
         footer = { close ->
-            ResetButton(
+            SecondaryButton(
                 text = R.string.clear,
                 enabled = text.isNotEmpty(),
                 onClick = {
-                    text = ""
+                    field = TextFieldValue()
                     focus.requestFocus()
                 },
             )
@@ -91,8 +95,8 @@ fun SearchPanel(
         },
     ) { close ->
         OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
+            value = field,
+            onValueChange = { field = it },
             placeholder = { Text(stringResource(R.string.search_placeholder)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             singleLine = true,
@@ -109,7 +113,7 @@ fun SearchPanel(
                 onClear = viewModel::onClearHistory,
             )
         } else {
-            Suggestions(text, suggestions, onClick = { text = it })
+            Suggestions(text, suggestions, onClick = { field = it.withCaretAtEnd() })
         }
     }
 }

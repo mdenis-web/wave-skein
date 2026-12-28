@@ -35,6 +35,7 @@ class ContrastTest {
             assertContrast("heart on $name", colors.favorite, background, CONTROL)
         }
         colors.gradient.forEach { assertContrast("button text", scheme.onPrimary, it, TEXT) }
+        colors.splashBackground.forEach { assertContrast("waves", scheme.primary, it, CONTROL) }
         assertContrast("menu", colors.chromeText, colors.chromeBackground, TEXT)
         colors.navActiveBackground.forEach {
             assertContrast("selected menu item", colors.navActive, it.compositeOver(colors.chromeBackground), TEXT)

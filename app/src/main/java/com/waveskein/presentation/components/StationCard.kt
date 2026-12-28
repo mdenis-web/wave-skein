@@ -63,7 +63,7 @@ fun StationCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp),
         ) {
-            StationCover(station.name, station.faviconUrl, size = 52.dp)
+            StationCover(station.faviconUrl, size = 52.dp)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = station.name,

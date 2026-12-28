@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -29,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waveskein.R
 import com.waveskein.presentation.components.CONTACT_EMAIL
+import com.waveskein.presentation.components.DialogButtons
+import com.waveskein.presentation.components.SecondaryButton
 import kotlinx.coroutines.launch
 
 /** A choice is applied at once and closes the dialog. */
@@ -42,7 +43,7 @@ internal fun <T> ChoiceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { SecondaryButton(R.string.cancel, onDismiss) },
         title = { DialogTitle(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
@@ -71,14 +72,16 @@ internal fun ClearCacheDialog(isOnline: Boolean, onConfirm: () -> Unit, onDismis
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
-                onClick = {
+            DialogButtons(
+                confirm = R.string.clear,
+                onConfirm = {
                     onConfirm()
                     onDismiss()
                 },
-            ) { Text(stringResource(R.string.clear)) }
+                dismiss = R.string.cancel,
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
         title = { DialogTitle(R.string.settings_clear_cache_question) },
         text = {
             Column(
@@ -103,8 +106,9 @@ internal fun ReportTextDialog(report: String, onCopied: () -> Unit, onDismiss: (
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
-                onClick = {
+            DialogButtons(
+                confirm = R.string.copy,
+                onConfirm = {
                     scope.launch {
                         val text = "$CONTACT_EMAIL\n\n$report"
                         clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
@@ -112,9 +116,10 @@ internal fun ReportTextDialog(report: String, onCopied: () -> Unit, onDismiss: (
                         onDismiss()
                     }
                 },
-            ) { Text(stringResource(R.string.copy)) }
+                dismiss = R.string.close,
+                onDismiss = onDismiss,
+            )
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },
         title = { DialogTitle(R.string.report_no_mail_title) },
         text = {
             Column(

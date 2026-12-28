@@ -1,12 +1,13 @@
 package com.waveskein.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,32 +19,50 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.waveskein.R
 import com.waveskein.domain.model.SiteIcon
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import java.io.IOException
 import java.util.Collections
 
-/** How much of the picture the height of the letters takes. */
-private const val LETTER_PART = 0.36f
-private const val LETTER_COUNT = 2
+private const val ICON_PART = 0.62f
 private const val CORNER_PART = 0.25f
+
+/** How much of the large cover the station picture takes. The rest is for the waves. */
+private const val PICTURE_PART = 0.6f
 
 /** Addresses without a picture, so that scrolling does not ask for them again. Forgotten with the process. */
 private val brokenUrls = Collections.synchronizedSet(mutableSetOf<String>())
 
-/** The station picture. Two letters of the name are shown until it loads or when there is none. */
+/** The station picture over waves, which move while the station [isPlaying]. */
 @Composable
-fun StationCover(name: String, pictureUrl: String, size: Dp, modifier: Modifier = Modifier) {
+fun PlayingCover(pictureUrl: String, isPlaying: Boolean, size: Dp, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(Brush.verticalGradient(WaveSkeinTheme.colors.splashBackground))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+    ) {
+        SoundWaves(isPlaying, Modifier.matchParentSize())
+        StationCover(pictureUrl, size * PICTURE_PART)
+    }
+}
+
+/** The station picture. The same icon for all stations is shown until it loads or when there is none. */
+@Composable
+fun StationCover(pictureUrl: String, size: Dp, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var url by remember(pictureUrl) { mutableStateOf(pictureUrl.skipBroken()) }
     val request = remember(url) { ImageRequest.Builder(context).data(url).crossfade(true).build() }
@@ -63,13 +82,11 @@ fun StationCover(name: String, pictureUrl: String, size: Dp, modifier: Modifier 
             .clearAndSetSemantics {},
     ) {
         if (!isLoaded) {
-            Text(
-                text = name.initials(),
-                maxLines = 1,
-                softWrap = false,
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontSize = with(LocalDensity.current) { (size * LETTER_PART).toSp() },
-                fontWeight = FontWeight.ExtraBold,
+            Icon(
+                painter = painterResource(R.drawable.ic_station),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(size * ICON_PART),
             )
         }
         url?.let { address ->
@@ -104,11 +121,3 @@ private fun String.skipBroken(): String? = when {
 
 private fun AsyncImagePainter.State.Success.isTooSmall(url: String) =
     SiteIcon.isSmall(url) && result.image.width < SiteIcon.MIN_SIZE_PX
-
-/** First letters of two words, or two letters of a single word. Numbers are used only when there are no letters. */
-internal fun String.initials(): String {
-    val words = split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotEmpty)
-    val chosen = words.filter { it.first().isLetter() }.ifEmpty { words }
-    val letters = if (chosen.size > 1) chosen.map { it.first() } else chosen.firstOrNull().orEmpty().toList()
-    return letters.take(LETTER_COUNT).joinToString("").uppercase()
-}

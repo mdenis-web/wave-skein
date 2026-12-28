@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +38,7 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.waveskein.R
 import com.waveskein.presentation.components.ScreenDialog
+import com.waveskein.presentation.components.SecondaryButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -89,7 +89,7 @@ private fun LibraryRow(library: Library, onClick: () -> Unit) {
 private fun LicenseText(library: Library, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
+        confirmButton = { SecondaryButton(R.string.close, onClose) },
         title = { Text(library.name, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
         text = {
             Text(
