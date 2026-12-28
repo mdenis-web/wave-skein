@@ -1,16 +1,18 @@
 package com.waveskein.presentation.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -23,7 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
@@ -58,42 +60,51 @@ fun LogoMark(
     val colors = WaveSkeinTheme.colors
     val textMeasurer = rememberTextMeasurer()
     val lettersStyle = TextStyle(color = colors.logoLetters, fontWeight = FontWeight.ExtraBold)
-    Canvas(modifier) {
-        val unit = size.minDimension / CANVAS
-        val (start, middle, end) = colors.logoGradient
-        val brush = Brush.linearGradient(
-            0f to start,
-            GRADIENT_MIDDLE to middle,
-            1f to end,
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
-        )
-        ROTATIONS.forEachIndexed { index, degrees ->
-            rotate(degrees) { drawOval(brush, unit, ovalProgress(index)) }
-        }
-        drawLetters(textMeasurer, lettersStyle, unit, lettersProgress())
+    // An animation draws it on every frame, so everything that does not change is prepared once.
+    Spacer(
+        modifier.drawWithCache {
+            val unit = size.minDimension / CANVAS
+            val (start, middle, end) = colors.logoGradient
+            val brush = Brush.linearGradient(
+                0f to start,
+                GRADIENT_MIDDLE to middle,
+                1f to end,
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
+            )
+            val stroke = Stroke(STROKE * unit, cap = StrokeCap.Round)
+            val oval = Path().apply { addOval(ovalBounds(size.center, RADIUS_X * unit, RADIUS_Y * unit)) }
+            val measure = PathMeasure().apply { setPath(oval, forceClosed = false) }
+            val segments = ROTATIONS.map { Path() }
+            val letters = textMeasurer.measure("WS", lettersStyle.copy(fontSize = (LETTERS_SIZE * unit).toSp()))
+            onDrawBehind {
+                ROTATIONS.forEachIndexed { index, degrees ->
+                    val visible = visiblePart(oval, measure, segments[index], ovalProgress(index))
+                    if (visible != null) rotate(degrees) { drawPath(visible, brush, style = stroke) }
+                }
+                drawLetters(letters, lettersProgress())
+            }
+        },
+    )
+}
+
+private fun ovalBounds(center: Offset, radiusX: Float, radiusY: Float) =
+    Rect(center.x - radiusX, center.y - radiusY, center.x + radiusX, center.y + radiusY)
+
+/** Null when there is nothing to draw yet. [segment] is reused between the frames. */
+private fun visiblePart(oval: Path, measure: PathMeasure, segment: Path, progress: Float): Path? = when {
+    progress <= 0f -> null
+
+    progress >= 1f -> oval
+
+    else -> segment.apply {
+        rewind()
+        measure.getSegment(0f, measure.length * progress, this, startWithMoveTo = true)
     }
 }
 
-private fun DrawScope.drawOval(brush: Brush, unit: Float, progress: Float) {
+private fun DrawScope.drawLetters(letters: TextLayoutResult, progress: Float) {
     if (progress <= 0f) return
-    val oval = Path().apply {
-        val radiusX = RADIUS_X * unit
-        val radiusY = RADIUS_Y * unit
-        addOval(Rect(center.x - radiusX, center.y - radiusY, center.x + radiusX, center.y + radiusY))
-    }
-    val visible = if (progress >= 1f) {
-        oval
-    } else {
-        val measure = PathMeasure().apply { setPath(oval, forceClosed = false) }
-        Path().also { measure.getSegment(0f, measure.length * progress, it, startWithMoveTo = true) }
-    }
-    drawPath(visible, brush, style = Stroke(STROKE * unit, cap = StrokeCap.Round))
-}
-
-private fun DrawScope.drawLetters(measurer: TextMeasurer, style: TextStyle, unit: Float, progress: Float) {
-    if (progress <= 0f) return
-    val letters = measurer.measure("WS", style.copy(fontSize = (LETTERS_SIZE * unit).toSp()))
     val topLeft = Offset(center.x - letters.size.width / 2f, center.y - letters.size.height / 2f)
     scale(LETTERS_START_SCALE + (1f - LETTERS_START_SCALE) * progress) {
         drawText(letters, topLeft = topLeft, alpha = progress.coerceAtMost(1f))
