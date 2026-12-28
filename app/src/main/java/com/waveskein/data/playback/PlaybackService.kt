@@ -165,7 +165,7 @@ class PlaybackService : MediaSessionService() {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
-        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http))
+        val sources = DefaultMediaSourceFactory(DefaultDataSource.Factory(this, http), LiveAdtsExtractor.Factory)
             .setLoadErrorHandlingPolicy(retryPolicy)
         val music = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
