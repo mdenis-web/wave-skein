@@ -148,13 +148,20 @@ class PlaybackService : MediaSessionService() {
         pauseAllPlayersAndStopSelf()
     }
 
-    /** The system puts them on the sides of "Previous", "Pause" and "Next", so two of them keep the row in balance. */
+    /**
+     * The system puts them on the sides of "Previous", "Pause" and "Next", so two of them keep the row in balance.
+     * The usual icons are larger than the system ones, so these are drawn in the size of "Previous" and "Next".
+     */
     private fun buttons(isFavorite: Boolean) = listOf(
         CommandButton.Builder(CommandButton.ICON_STOP)
+            .setCustomIconResId(R.drawable.ic_notification_stop)
             .setDisplayName(getString(R.string.stop))
             .setSessionCommand(STOP)
             .build(),
         CommandButton.Builder(if (isFavorite) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+            .setCustomIconResId(
+                if (isFavorite) R.drawable.ic_notification_favorite_filled else R.drawable.ic_notification_favorite,
+            )
             .setDisplayName(getString(if (isFavorite) R.string.favorite_remove else R.string.favorite_add))
             .setSessionCommand(FAVORITE)
             .build(),
