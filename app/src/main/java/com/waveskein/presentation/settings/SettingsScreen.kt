@@ -121,7 +121,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
             onAgree = {
                 scope.launch {
                     val report = context.errorReport(viewModel.lastErrors())
-                    if (!context.writeEmail(reportSubject, report)) unsentReport = report
+                    if (context.writeEmail(reportSubject, report)) viewModel.onReportTaken() else unsentReport = report
                 }
             },
             onLinkFailed = viewModel::onLinkFailed,
@@ -130,7 +130,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
 
         else -> OpenedDialog(opened, viewModel, onClose = { dialog = null })
     }
-    unsentReport?.let { ReportTextDialog(it, onDismiss = { unsentReport = null }) }
+    unsentReport?.let { ReportTextDialog(it, viewModel::onReportTaken, onDismiss = { unsentReport = null }) }
 }
 
 @Composable

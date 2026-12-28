@@ -138,4 +138,6 @@ private object NoErrors : ErrorLogRepository {
     override suspend fun getAll() = emptyList<ErrorRecord>()
 
     override suspend fun add(type: String, stationId: String?) = Unit
+
+    override suspend fun clear() = Unit
 }

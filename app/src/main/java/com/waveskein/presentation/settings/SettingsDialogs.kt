@@ -96,7 +96,7 @@ internal fun ClearCacheDialog(isOnline: Boolean, onConfirm: () -> Unit, onDismis
 
 /** For a device without a mail app: the text can be sent in any other way. */
 @Composable
-internal fun ReportTextDialog(report: String, onDismiss: () -> Unit) {
+internal fun ReportTextDialog(report: String, onCopied: () -> Unit, onDismiss: () -> Unit) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val label = stringResource(R.string.settings_report)
@@ -108,6 +108,7 @@ internal fun ReportTextDialog(report: String, onDismiss: () -> Unit) {
                     scope.launch {
                         val text = "$CONTACT_EMAIL\n\n$report"
                         clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
+                        onCopied()
                         onDismiss()
                     }
                 },

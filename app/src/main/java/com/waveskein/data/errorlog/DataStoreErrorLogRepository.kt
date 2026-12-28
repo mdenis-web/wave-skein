@@ -9,6 +9,7 @@ import com.waveskein.domain.repository.ErrorLogRepository
 import com.waveskein.domain.repository.ErrorRecord
 import java.io.IOException
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -32,15 +33,26 @@ class DataStoreErrorLogRepository @Inject constructor(
         val record = StoredRecord(clock.millis(), type, stationId)
         try {
             dataStore.edit { preferences ->
-                preferences[KEY] = Json.encodeToString((listOf(record) + preferences.readLog()).take(MAX_RECORDS))
+                val others = preferences.readLog().filterNot { it.type == type && it.stationId == stationId }
+                preferences[KEY] = Json.encodeToString((listOf(record) + others).take(MAX_RECORDS))
             }
         } catch (e: IOException) {
             Timber.w(e, "Could not save the error log")
         }
     }
 
+    override suspend fun clear() {
+        try {
+            dataStore.edit { it.remove(KEY) }
+        } catch (e: IOException) {
+            Timber.w(e, "Could not clear the error log")
+        }
+    }
+
+    /** Without the records that are too old to help. */
     private fun Preferences.readLog(): List<StoredRecord> = try {
-        this[KEY]?.let { Json.decodeFromString<List<StoredRecord>>(it) }.orEmpty()
+        val oldestMs = clock.millis() - MAX_AGE.toMillis()
+        this[KEY]?.let { Json.decodeFromString<List<StoredRecord>>(it) }.orEmpty().filter { it.timeMs >= oldestMs }
     } catch (e: SerializationException) {
         Timber.w(e, "The error log is damaged")
         emptyList()
@@ -51,6 +63,7 @@ class DataStoreErrorLogRepository @Inject constructor(
 
     private companion object {
         const val MAX_RECORDS = 20
+        val MAX_AGE: Duration = Duration.ofDays(30)
         val KEY = stringPreferencesKey("error_log")
     }
 }
