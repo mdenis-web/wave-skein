@@ -190,6 +190,11 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_language">Language</string>
+    <string name="settings_playback">Playback</string>
+    <string name="settings_voice">Voice alert when the internet is lost</string>
+    <string name="settings_voice_off">Off</string>
+    <string name="settings_voice_female">Female voice</string>
+    <string name="settings_voice_male">Male voice</string>
     <string name="settings_data">Data on this device</string>
     <string name="settings_clear_cache">Clear the cache</string>
     <string name="settings_cache_size">Takes %1$s</string>

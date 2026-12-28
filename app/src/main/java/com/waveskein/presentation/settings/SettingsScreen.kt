@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.waveskein.BuildConfig
 import com.waveskein.R
+import com.waveskein.domain.model.AlertVoice
 import com.waveskein.domain.model.AppLanguage
 import com.waveskein.domain.model.AppTheme
 import com.waveskein.presentation.components.CONTACT_EMAIL
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
 private val MAX_WIDTH = 640.dp
 private const val NOTICE_MS = 6_000L
 
-private enum class SettingsDialog { THEME, LANGUAGE, CLEAR_CACHE, DISCLAIMER, LICENSES, CONTACT, REPORT }
+private enum class SettingsDialog { THEME, LANGUAGE, ALERT_VOICE, CLEAR_CACHE, DISCLAIMER, LICENSES, CONTACT, REPORT }
 
 @get:StringRes
 private val AppTheme.title: Int
@@ -71,6 +72,14 @@ private val AppTheme.title: Int
         AppTheme.SYSTEM -> R.string.settings_as_system
         AppTheme.LIGHT -> R.string.settings_theme_light
         AppTheme.DARK -> R.string.settings_theme_dark
+    }
+
+@get:StringRes
+private val AlertVoice.title: Int
+    get() = when (this) {
+        AlertVoice.OFF -> R.string.settings_voice_off
+        AlertVoice.FEMALE -> R.string.settings_voice_female
+        AlertVoice.MALE -> R.string.settings_voice_male
     }
 
 /** Every language is written in itself, so that it can be found after a wrong choice. */
@@ -101,6 +110,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
                 modifier = Modifier.widthIn(max = MAX_WIDTH).padding(horizontal = 12.dp, vertical = 14.dp),
             ) {
                 AppearanceSection(viewModel, onOpen = { dialog = it })
+                PlaybackSection(viewModel, onOpen = { dialog = it })
                 DataSection(viewModel, onOpen = { dialog = it })
                 AboutSection(viewModel, onOpen = { dialog = it })
             }
@@ -146,6 +156,18 @@ private fun AppearanceSection(viewModel: SettingsViewModel, onOpen: (SettingsDia
             title = stringResource(R.string.settings_language),
             text = stringResource(currentLanguage(viewModel).title),
             onClick = { onOpen(SettingsDialog.LANGUAGE) },
+        )
+    }
+}
+
+@Composable
+private fun PlaybackSection(viewModel: SettingsViewModel, onOpen: (SettingsDialog) -> Unit) {
+    val voice by viewModel.alertVoice.collectAsStateWithLifecycle()
+    Section(R.string.settings_playback) {
+        SettingRow(
+            title = stringResource(R.string.settings_voice),
+            text = stringResource(voice.title),
+            onClick = { onOpen(SettingsDialog.ALERT_VOICE) },
         )
     }
 }
@@ -249,8 +271,16 @@ private fun OpenedDialog(dialog: SettingsDialog, viewModel: SettingsViewModel, o
             onDismiss = onClose,
         )
 
+        SettingsDialog.ALERT_VOICE -> ChoiceDialog(
+            title = R.string.settings_voice,
+            options = AlertVoice.entries.map { it to stringResource(it.title) },
+            selected = viewModel.alertVoice.collectAsStateWithLifecycle().value,
+            onSelect = viewModel::onAlertVoiceChange,
+            onDismiss = onClose,
+        )
+
         SettingsDialog.CLEAR_CACHE ->
-            ClearCacheDialog(remember { viewModel.isOnline() }, viewModel::onClearCache, onClose)
+            ClearCacheDialog(remember { viewModel.isOnline }, viewModel::onClearCache, onClose)
 
         SettingsDialog.DISCLAIMER -> DisclaimerReader(onClose, viewModel::onLinkFailed)
 

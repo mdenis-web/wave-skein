@@ -1,8 +1,10 @@
 package com.waveskein.presentation.settings
 
 import com.waveskein.core.error.ErrorReporter
+import com.waveskein.domain.model.AlertVoice
 import com.waveskein.domain.model.AppLanguage
 import com.waveskein.domain.model.AppTheme
+import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.FakeErrorLogRepository
@@ -25,11 +27,12 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
+    private val alertVoices = FakeAlertVoice()
     private val cache = FakeCacheRepository()
     private val history = FakeHistory()
     private val errorLog = FakeErrorLogRepository()
     private val viewModel by lazy {
-        SettingsViewModel(FakeAppearance(), cache, history, errorLog, { true }, ErrorReporter())
+        SettingsViewModel(FakeAppearance(), alertVoices, cache, history, errorLog, { true }, ErrorReporter())
     }
 
     @Before
@@ -56,6 +59,18 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the voice alert can be turned off`() = runTest(dispatcher) {
+        backgroundScope.launch { viewModel.alertVoice.collect {} }
+        runCurrent()
+        assertEquals(AlertVoice.FEMALE, viewModel.alertVoice.value)
+
+        viewModel.onAlertVoiceChange(AlertVoice.OFF)
+        runCurrent()
+
+        assertEquals(AlertVoice.OFF, viewModel.alertVoice.value)
+    }
+
+    @Test
     fun `clearing the search history keeps the cache`() = runTest(dispatcher) {
         backgroundScope.launch { viewModel.hasHistory.collect {} }
         runCurrent()
@@ -78,6 +93,14 @@ class SettingsViewModelTest {
         runCurrent()
 
         assertEquals(0, viewModel.lastErrors().size)
+    }
+}
+
+private class FakeAlertVoice : AlertVoiceRepository {
+    override val voice = MutableStateFlow(AlertVoice.FEMALE)
+
+    override suspend fun setVoice(voice: AlertVoice) {
+        this.voice.value = voice
     }
 }
 
