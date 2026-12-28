@@ -79,6 +79,11 @@ class SettingsViewModel @Inject constructor(
 
     suspend fun lastErrors(): List<ErrorRecord> = errorLog.getAll()
 
+    /** The errors are in the letter now, and the next one must not repeat them. */
+    fun onReportTaken() {
+        viewModelScope.launch { errorLog.clear() }
+    }
+
     /** The device has no app that can open a link. */
     fun onLinkFailed() = errors.report(AppError.NO_APP_FOR_LINK)
 }

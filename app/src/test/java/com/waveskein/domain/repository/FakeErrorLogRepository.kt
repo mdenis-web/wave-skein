@@ -10,4 +10,8 @@ class FakeErrorLogRepository : ErrorLogRepository {
     override suspend fun add(type: String, stationId: String?) {
         records = listOf(ErrorRecord(Instant.EPOCH, type, stationId)) + records
     }
+
+    override suspend fun clear() {
+        records = emptyList()
+    }
 }

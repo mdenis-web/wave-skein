@@ -10,5 +10,8 @@ interface ErrorLogRepository {
     /** The last error comes first. */
     suspend fun getAll(): List<ErrorRecord>
 
+    /** The same error of the same station replaces the older one. */
     suspend fun add(type: String, stationId: String?)
+
+    suspend fun clear()
 }

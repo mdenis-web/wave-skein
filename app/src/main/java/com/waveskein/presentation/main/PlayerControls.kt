@@ -119,12 +119,13 @@ internal fun PlayButton(status: Status, onClick: () -> Unit, size: Dp) {
 }
 
 @Composable
-internal fun StopButton(onClick: () -> Unit) {
-    IconButton(onClick) {
+internal fun StopButton(onClick: () -> Unit, iconSize: Dp, modifier: Modifier = Modifier) {
+    IconButton(onClick, modifier) {
         Icon(
             painter = painterResource(R.drawable.ic_stop),
             contentDescription = stringResource(R.string.stop),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(iconSize),
         )
     }
 }

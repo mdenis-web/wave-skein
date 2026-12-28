@@ -50,7 +50,7 @@ internal fun PlayerBar(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(start = 12.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
         ) {
-            StationCover(station.name, station.faviconUrl, size = 44.dp)
+            StationCover(station.faviconUrl, size = 44.dp)
             Column(Modifier.weight(1f)) {
                 Text(
                     text = station.name,
@@ -63,7 +63,7 @@ internal fun PlayerBar(
                 PlayerStatus(playback, fontSize = 12.sp, isOneLine = true, isSpoken = !isCovered)
             }
             PlayButton(playback.status, actions.onToggle, size = 48.dp)
-            StopButton(actions.onStop)
+            StopButton(actions.onStop, iconSize = 32.dp)
         }
     }
 }

@@ -25,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -44,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +51,7 @@ import com.waveskein.R
 import com.waveskein.domain.model.StationFilter
 import com.waveskein.presentation.components.GradientButton
 import com.waveskein.presentation.components.ScreenDialog
+import com.waveskein.presentation.components.SecondaryButton
 import com.waveskein.presentation.components.isTooLowScreen
 import com.waveskein.presentation.components.isWideScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
@@ -65,9 +66,10 @@ fun OptionPicker(
     onDismiss: () -> Unit,
 ) {
     var pending by rememberSaveable { mutableStateOf(selected) }
-    var text by rememberSaveable { mutableStateOf("") }
-    val found = remember(options, text) { options.filter { it.label.contains(text.trim(), ignoreCase = true) } }
-    val buttons: @Composable (Modifier) -> Unit = { modifier ->
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    val text = field.text.trim()
+    val found = remember(options, text) { options.filter { it.label.contains(text, ignoreCase = true) } }
+    val buttons: @Composable (isFullWidth: Boolean) -> Unit = { isFullWidth ->
         PickerButtons(
             canReset = pending.isNotEmpty(),
             onCancel = onDismiss,
@@ -76,7 +78,7 @@ fun OptionPicker(
                 onApply(pending)
                 onDismiss()
             },
-            modifier = modifier,
+            isFullWidth = isFullWidth,
         )
     }
     ScreenDialog(onDismiss) {
@@ -87,11 +89,17 @@ fun OptionPicker(
             shape = RoundedCornerShape(24.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
-                .padding(horizontal = 16.dp)
+                // The space below separates the window from the keyboard.
+                .padding(horizontal = 16.dp, vertical = if (isTooLow) 4.dp else 12.dp)
                 .widthIn(max = if (isOneRow) 640.dp else 360.dp)
                 .heightIn(max = 640.dp),
         ) {
-            Column(if (isTooLow) Modifier else Modifier.padding(top = 18.dp, bottom = 10.dp)) {
+            val space = when {
+                isOneRow -> Modifier
+                isTooLow -> Modifier.padding(bottom = 8.dp)
+                else -> Modifier.padding(top = 18.dp, bottom = 16.dp)
+            }
+            Column(space) {
                 if (!isTooLow) {
                     Text(
                         text = stringResource(title),
@@ -101,21 +109,21 @@ fun OptionPicker(
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FindField(text, onChange = { text = it }, Modifier.weight(1f))
-                    if (isOneRow) buttons(Modifier.padding(end = 12.dp))
+                    FindField(field, onChange = { field = it }, Modifier.weight(1f))
+                    if (isOneRow) buttons(false)
                 }
                 OptionList(found, pending, onChange = { pending = it }, Modifier.weight(1f))
                 if (!isTooLow) SelectedCount(pending.size)
-                if (!isOneRow) buttons(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+                if (!isOneRow) buttons(true)
             }
         }
     }
 }
 
 @Composable
-private fun FindField(text: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun FindField(value: TextFieldValue, onChange: (TextFieldValue) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(
-        value = text,
+        value = value,
         onValueChange = onChange,
         placeholder = { Text(stringResource(R.string.filter_find), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
@@ -164,15 +172,20 @@ private fun PickerButtons(
     onCancel: () -> Unit,
     onReset: () -> Unit,
     onApply: () -> Unit,
-    modifier: Modifier = Modifier,
+    isFullWidth: Boolean,
 ) {
     FlowRow(
-        horizontalArrangement = Arrangement.End,
-        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = if (isFullWidth) {
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+        } else {
+            Modifier.padding(end = 12.dp)
+        },
     ) {
-        TextButton(onCancel) { Text(stringResource(R.string.cancel)) }
-        TextButton(onReset, enabled = canReset) { Text(stringResource(R.string.reset)) }
-        GradientButton(stringResource(R.string.apply), onApply)
+        SecondaryButton(R.string.cancel, onCancel)
+        SecondaryButton(R.string.reset, onReset, enabled = canReset)
+        GradientButton(stringResource(R.string.apply), onApply, if (isFullWidth) Modifier.weight(1f) else Modifier)
     }
 }
 

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.waveskein.R
 import com.waveskein.domain.model.StationSort
 import com.waveskein.presentation.components.GradientButton
+import com.waveskein.presentation.components.SecondaryButton
 import com.waveskein.presentation.theme.WaveSkeinTheme
 
 private val RowShape = RoundedCornerShape(12.dp)
@@ -78,7 +79,7 @@ fun SortPanel(current: StationSort, onApply: (StationSort) -> Unit, onDismiss: (
         title = R.string.sort,
         onDismiss = onDismiss,
         footer = { close ->
-            ResetButton(R.string.reset, onClick = { pending = StationSort.POPULAR })
+            SecondaryButton(R.string.reset, onClick = { pending = StationSort.POPULAR })
             GradientButton(
                 text = stringResource(R.string.apply),
                 onClick = {
