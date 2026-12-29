@@ -10,7 +10,7 @@
 ## About
 
 WaveSkein is an Android app for finding and listening to publicly available radio
-streams, including AAC+. Podcasts will arrive in version 2.1. Station metadata comes from
+streams, including AAC+. Station metadata comes from
 the open [Radio Browser](https://www.radio-browser.info/) directory.
 
 **Disclaimer:** the app is not a radio station, a broadcaster or a rights holder of the
