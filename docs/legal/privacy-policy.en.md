@@ -30,7 +30,7 @@ The app stores the following on your device:
 - temporary copies of the directory and station images;
 - marks on stations that failed to start;
 - a list of directory servers, starting with the one that answered last;
-- a record that you accepted the disclaimer, including the confirmation that you are 18 or older;
+- a record that you accepted the disclaimer, including the confirmation that you are 12 or older and have parental consent;
 - a log of recent errors from the last 30 days: time, error type, and station identifier.
 
 We have no access to this data.
@@ -99,7 +99,9 @@ You can withdraw your consent at any time by writing to waveskein@gmail.com. We 
 
 ## 9. Children
 
-The app is intended for users aged 18 and over, and we do not knowingly collect children's data. You confirm your age yourself when you first open the app. We do not ask for your date of birth or identity documents, and the confirmation is stored only on your device. If a child has sent us personal data, contact us and we will delete it.
+The app is intended for users aged 12 and over, and under 18 with the consent of their parents or legal guardians. You confirm your age and this consent yourself when you first open the app. We do not ask for your date of birth or identity documents, and the confirmation is stored only on your device.
+
+We do not knowingly collect children's data. The app itself sends us nothing, so a child's data can reach us only in an email. If you are under 18, ask your parents or legal guardian to write to us. If a child has sent us personal data, contact us and we will delete it.
 
 ## 10. Changes and language
 

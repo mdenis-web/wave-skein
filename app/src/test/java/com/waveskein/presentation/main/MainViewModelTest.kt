@@ -123,6 +123,15 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `station for adults left from an older version stops`() = runTest(dispatcher) {
+        state.value = PlaybackState(station.copy(tags = listOf("xxx")))
+        createViewModel()
+        runCurrent()
+
+        assertEquals(null, state.value.station)
+    }
+
+    @Test
     fun `errors are logged and only a station error has the station id`() = runTest(dispatcher) {
         createViewModel()
 

@@ -20,7 +20,7 @@ audio content. See the
 ## Download
 
 Get the APK from [Releases](https://github.com/mdenis-web/wave-skein/releases). It works on Android 8.0
-and newer. **18+. For adults only.**
+and newer. **12+. Under 18 with parental consent.**
 
 1. Open the downloaded file on the phone.
 2. Allow the browser or the file manager to install apps when Android asks.

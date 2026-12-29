@@ -133,7 +133,7 @@
     <string name="undo">Undo</string>
     <string name="favorites_nothing_new">No new stations in the file</string>
     <string name="favorites_already_saved">Already in favorites: %1$d</string>
-    <string name="favorites_skipped">Skipped because of errors: %1$d</string>
+    <string name="favorites_skipped">Skipped: %1$d</string>
     <string name="error_export_title">Could not save the file</string>
     <string name="error_export_text">Choose another folder and try again.</string>
     <string name="error_import_title">Could not read the file</string>
@@ -156,9 +156,9 @@
     <string name="language_russian" translatable="false">Русский</string>
     <string name="disclaimer_title">Disclaimer</string>
     <string name="disclaimer_accept">I accept</string>
-    <string name="disclaimer_foot">By tapping “I accept”, you confirm that you are at least 18 years old, have read the disclaimer, and accept the Terms of Use.</string>
+    <string name="disclaimer_foot">By tapping “I accept”, you confirm that you are at least 12 years old and, if you are under 18, that your parents or legal guardians agree; that you have read the disclaimer and accept the Terms of Use.</string>
     <string name="disclaimer_intro">WaveSkein is a directory and player for publicly available internet radio stations.</string>
-    <string name="disclaimer_age">18+. This app is intended for adults only. Broadcast content is determined by the radio stations, and we do not review it in advance. The mark applies to the app as a whole and does not mean that every station broadcasts adult material.</string>
+    <string name="disclaimer_age">12+. If you are under 18, use the app with the consent of your parents or legal guardians. Broadcast content is determined by the radio stations, and we do not review it in advance. The app hides stations that the directory clearly marks as adult material, but such a mark is not always present. The 12+ mark applies to the app as a whole and not to individual stations.</string>
     <string name="disclaimer_section_service">1. Nature of the Service</string>
     <string name="disclaimer_service_body">WaveSkein is not a radio station, broadcaster, or content provider. The app does not host, store, record, or redistribute any audio content. All audio streams are played directly from the servers of the respective radio stations.</string>
     <string name="disclaimer_section_third_party">2. Third-Party Content</string>
@@ -182,7 +182,7 @@
     <string name="disclaimer_removal_body">If you are a rights holder and believe that a stream or station listed in WaveSkein infringes your rights, please contact us at %1$s. We will review the request and, if it is justified, hide the station in the app.</string>
     <string name="disclaimer_licenses_body">WaveSkein is built with open source software. The documents open in a browser.</string>
     <string name="licenses_title">Open source licenses</string>
-    <string name="about_age">18+. For adults only</string>
+    <string name="about_age">12+. Under 18 with parental consent</string>
     <string name="copy">Copy</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
@@ -215,7 +215,7 @@
     <string name="settings_report">Send an error report</string>
     <string name="settings_report_text">Opens a letter with the app version, device model and last errors. You see the whole text and send it yourself. The errors are then cleared, so the next letter will not repeat them.</string>
     <string name="consent_title">Consent to data processing</string>
-    <string name="consent_text">By tapping “Agree and continue”, you allow the developer, Denis Mironenko, to process your email address and the contents of your letters in order to reply to you and handle your request. The letters are stored in Google mail. If you do not send the letter, we receive nothing.\n\nYou can withdraw the consent by writing to %1$s. Purposes, storage periods and your rights: Privacy Policy.</string>
+    <string name="consent_text">By tapping “Agree and continue”, you allow the developer, Denis Mironenko, to process your email address and the contents of your letters in order to reply to you and handle your request. The letters are stored in Google mail. If you do not send the letter, we receive nothing.\n\nIf you are under 18, ask your parents or legal guardian to write to us.\n\nYou can withdraw the consent by writing to %1$s. Purposes, storage periods and your rights: Privacy Policy.</string>
     <string name="consent_agree">Agree and continue</string>
     <string name="consent_mark">\n\n\nConsent to data processing was given in the WaveSkein app.</string>
     <string name="report_subject">WaveSkein error report</string>

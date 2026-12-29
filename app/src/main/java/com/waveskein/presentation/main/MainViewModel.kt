@@ -66,7 +66,7 @@ class MainViewModel @Inject constructor(
         }
         viewModelScope.launch {
             combine(player.state, hiddenStations.hidden) { playback, hidden ->
-                playback.stationId?.takeIf { it in hidden.stationIds }
+                playback.station?.takeIf(hidden::hides)?.id
             }.distinctUntilChanged().filterNotNull().collect {
                 player.stop()
                 show(AppError.STATION_HIDDEN)

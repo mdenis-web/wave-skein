@@ -27,7 +27,7 @@ class DocumentFavoritesTransferTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val database = Room.inMemoryDatabaseBuilder(context, FavoritesDatabase::class.java).build()
     private val favorites = RoomFavoriteRepository(database.favorites(), Clock.systemUTC(), NoHiddenStations)
-    private val transfer = DocumentFavoritesTransfer(context, favorites, Clock.systemUTC())
+    private val transfer = DocumentFavoritesTransfer(context, favorites, NoHiddenStations, Clock.systemUTC())
     private val file = File(context.cacheDir, "favorites-test.json")
     private val uri = file.toUri().toString()
     private val jazz = Station("a", "Джаз", "http://a", tags = listOf("jazz"))
@@ -51,6 +51,18 @@ class DocumentFavoritesTransferTest {
 
         assertEquals(ImportResult(added = 1, alreadySaved = 1, skipped = 0), transfer.importFrom(uri).getOrThrow())
         assertEquals(setOf(jazz, rock), favorites.favorites.first().toSet())
+    }
+
+    @Test
+    fun stationForAdultsIsNotImported() = runTest {
+        favorites.toggle(jazz)
+        favorites.toggle(rock.copy(tags = listOf("Explicit")))
+        transfer.exportTo(uri).getOrThrow()
+        favorites.remove(jazz.id)
+        favorites.remove(rock.id)
+
+        assertEquals(ImportResult(added = 1, alreadySaved = 0, skipped = 1), transfer.importFrom(uri).getOrThrow())
+        assertEquals(listOf(jazz.id), favorites.getAll().map { it.station.id })
     }
 
     @Test

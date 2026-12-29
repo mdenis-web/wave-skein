@@ -18,6 +18,8 @@ FIELDS = [
     "stationuuid", "name", "url", "url_resolved", "favicon", "tags", "country", "countrycode", "language", "codec",
     "bitrate", "hls", "clickcount",
 ]
+# The same tags as in HiddenStations.kt, a test compares them.
+ADULT_TAGS = {"erotic", "explicit", "nsfw", "porn", "xxx"}
 HIDDEN = Path(__file__).parent.parent / "docs" / "blocked-stations.json"
 
 
@@ -58,6 +60,10 @@ def compact(station):
     return {field: value for field, value in values.items() if value}
 
 
+def is_for_adults(station):
+    return any(tag.strip().lower() in ADULT_TAGS for tag in (station.get("tags") or "").split(","))
+
+
 def main(output):
     hidden = {"station": set(), "logo": set()}
     for entry in json.loads(HIDDEN.read_text(encoding="utf-8"))["stations"]:
@@ -65,7 +71,7 @@ def main(output):
 
     lines = []
     for station in load_from_any_server():
-        if station["stationuuid"] in hidden["station"]:
+        if station["stationuuid"] in hidden["station"] or is_for_adults(station):
             continue
         if station["stationuuid"] in hidden["logo"]:
             station["favicon"] = station["homepage"] = ""
