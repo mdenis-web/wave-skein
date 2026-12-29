@@ -40,6 +40,17 @@ Never commit:
 
 If a secret has been pushed, revoke it first. Deleting it in a later commit is not enough.
 
+## Documentation
+
+Every change in the app includes the documents it makes outdated, in the same pull request. Check:
+
+- `README.md`, `ACCESSIBILITY.md`, `CONTRIBUTING.md`, `SECURITY.md` and the pages in `docs/`;
+- the release texts in `fastlane/metadata/android/`, in English and Russian: descriptions, the changelog of the next version, and screenshots when the look changes;
+- the local plan, release instructions and store texts in `ia-docs/`, if you have this folder. It is not in Git;
+- the legal documents, see the next section.
+
+If nothing needs a change, leave the documents alone.
+
 ## Legal documents
 
 `docs/legal/` holds the published terms of use, privacy policy and copyright policy. They must always describe what the app really does.
@@ -58,9 +69,21 @@ When a document needs a change:
 - if the change needs a new consent, raise `TEXT_VERSION` in `DataStoreDisclaimerRepository`;
 - say in the pull request what changed in the documents, so that the owner can review the wording.
 
+## Saved data: backup and export
+
+In every change that adds, renames or removes a setting or a field of a saved station, check:
+
+- the Android backup: `backup_rules.xml` and `data_extraction_rules.xml`, always together;
+- the exported file: `FavoritesFileFormat` now, and the common file with settings when it appears. Either add the new value to the file, or say in the pull request why it is left out;
+- old files still open: a missing value gets its default, an unknown one is ignored. Raise the version of the format only when older apps can no longer read the file. Cover both cases with tests;
+- the privacy policy, see "Legal documents".
+
+Consent, the search history and the error log are never exported.
+
 ## Every screen is adaptive and accessible
 
 - It works from 320 dp wide, on phones, foldables, tablets and in split screen, in both orientations. Choose the layout by window size, not by device.
+- On phones the app stays upright until the user turns on "Turn with the phone" in the settings. Landscape must still work: tablets, unfolded phones and split screen always use it.
 - Rotation and resizing keep the entered text, open panels and the place in a list.
 - System text at 200% cuts nothing important. Touch targets are at least 48 dp.
 - Contrast follows WCAG 2.2 AA: 4.5:1 for text, 3:1 for large text, icons and borders of controls. Color is never the only sign.

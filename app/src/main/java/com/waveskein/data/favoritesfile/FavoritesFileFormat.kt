@@ -9,7 +9,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-/** The text of an exported file. Raise [VERSION] when older versions of the app can no longer read it. */
+/**
+ * The text of an exported file. Raise [VERSION] when older versions of the app can no longer read it.
+ * A new field of a saved station must be added here too, see "Saved data" in `AGENTS.md`.
+ */
 internal object FavoritesFileFormat {
     private const val FORMAT = "waveskein-favorites"
     private const val VERSION = 1
