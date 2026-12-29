@@ -9,6 +9,8 @@ data class HiddenStations(val stationIds: Set<String> = emptySet(), val logoIds:
 
     fun applyTo(stations: List<Station>): List<Station> = stations.filterNot(::hides).map(::withoutHiddenLogo)
 
+    operator fun plus(other: HiddenStations) = HiddenStations(stationIds + other.stationIds, logoIds + other.logoIds)
+
     fun withoutHiddenLogo(station: Station): Station =
         if (station.id in logoIds) station.copy(faviconUrl = "") else station
 }

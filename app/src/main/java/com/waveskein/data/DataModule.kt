@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.waveskein.BuildConfig
 import com.waveskein.data.catalogcopy.CatalogCopyApi
 import com.waveskein.data.favoritesfile.DocumentFavoritesTransfer
+import com.waveskein.data.hiddenstations.BuiltInHiddenStations
 import com.waveskein.data.hiddenstations.HiddenStationsApi
 import com.waveskein.data.local.RoomFavoriteRepository
 import com.waveskein.data.local.RoomSearchHistoryRepository
@@ -132,6 +133,10 @@ abstract class DataModule {
         @Provides
         @Singleton
         fun hiddenStationsApi(retrofit: Retrofit): HiddenStationsApi = retrofit.create(HiddenStationsApi::class.java)
+
+        @Provides
+        @Singleton
+        fun builtInHiddenStations(@ApplicationContext context: Context) = BuiltInHiddenStations.from(context)
 
         /** The file has about 2 MB, so on a slow network it needs more time than other requests. */
         @Provides

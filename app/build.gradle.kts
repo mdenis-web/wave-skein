@@ -71,6 +71,29 @@ android {
     }
 }
 
+/** Puts the published list of hidden stations into the app, for the time before the first download. */
+abstract class CopyHiddenStations : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val list: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        list.get().asFile.copyTo(assets.file("blocked-stations.json").get().asFile, overwrite = true)
+    }
+}
+
+val copyHiddenStations = tasks.register<CopyHiddenStations>("copyHiddenStations") {
+    list = rootProject.layout.projectDirectory.file("docs/blocked-stations.json")
+}
+
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(copyHiddenStations, CopyHiddenStations::assets)
+}
+
 room {
     schemaDirectory("$projectDir/schemas")
 }
