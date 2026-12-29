@@ -24,8 +24,8 @@ internal fun MailConsentDialog(onAgree: () -> Unit, onLinkFailed: () -> Unit, on
             DialogButtons(
                 confirm = R.string.consent_agree,
                 onConfirm = {
-                    onDismiss()
                     onAgree()
+                    onDismiss()
                 },
                 dismiss = R.string.cancel,
                 onDismiss = onDismiss,

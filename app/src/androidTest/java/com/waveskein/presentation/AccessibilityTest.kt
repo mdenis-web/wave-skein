@@ -46,6 +46,7 @@ import com.waveskein.presentation.main.PlayerActions
 import com.waveskein.presentation.main.PlayerBar
 import com.waveskein.presentation.main.PlayerPanel
 import com.waveskein.presentation.main.Tab
+import com.waveskein.presentation.report.CrashDialog
 import com.waveskein.presentation.settings.ClearCacheDialog
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.FilterBar
@@ -140,6 +141,9 @@ class AccessibilityTest {
     }
 
     @Test
+    fun crashOffer() = checkDialog(isDark = false) { CrashDialog(onSend = {}, onDismiss = {}) }
+
+    @Test
     fun disclaimer() = check(isDark = false) { DisclaimerDialog(onAccept = {}, onLinkFailed = {}) }
 
     @Test
@@ -181,7 +185,8 @@ class AccessibilityTest {
 
     private fun checkSettings(isDark: Boolean) {
         val viewModel = fakeSettings()
-        check(isDark) { SettingsScreen(viewModel = viewModel) }
+        val reports = fakeReports()
+        check(isDark) { SettingsScreen(viewModel = viewModel, reports = reports) }
     }
 
     /** The framework cannot measure the contrast in a window smaller than the screen. `ContrastTest` checks the colors. */

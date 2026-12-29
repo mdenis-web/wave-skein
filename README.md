@@ -72,7 +72,8 @@ waveskein.keyPassword=...
 ```
 
 `powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1` builds the APK for GitHub Releases
-and checks its signature. `./gradlew bundleRelease` builds a bundle for a store.
+and checks its signature. Keep the `mapping.txt` it puts next to the APK:
+the `retrace` tool needs it to show the lines of code in a crash report. `./gradlew bundleRelease` builds a bundle for a store.
 
 The texts and pictures of the store page are in `fastlane/metadata/android/`.
 

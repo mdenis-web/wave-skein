@@ -11,8 +11,6 @@ import com.waveskein.domain.network.NetworkMonitor
 import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
-import com.waveskein.domain.repository.ErrorLogRepository
-import com.waveskein.domain.repository.ErrorRecord
 import com.waveskein.domain.repository.SearchHistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -26,15 +24,12 @@ import kotlinx.coroutines.launch
 
 enum class SettingsNotice { CACHE_CLEARED, HISTORY_CLEARED }
 
-/** One function for each action on the screen. */
-@Suppress("TooManyFunctions")
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val appearance: AppearanceRepository,
     private val alertVoices: AlertVoiceRepository,
     private val cache: CacheRepository,
     private val history: SearchHistoryRepository,
-    private val errorLog: ErrorLogRepository,
     private val network: NetworkMonitor,
     private val errors: ErrorReporter,
 ) : ViewModel() {
@@ -91,13 +86,6 @@ class SettingsViewModel @Inject constructor(
 
     fun onNoticeDismiss() {
         mutableNotice.value = null
-    }
-
-    suspend fun lastErrors(): List<ErrorRecord> = errorLog.getAll()
-
-    /** The errors are in the letter now, and the next one must not repeat them. */
-    fun onReportTaken() {
-        viewModelScope.launch { errorLog.clear() }
     }
 
     /** The device has no app that can open a link. */

@@ -31,7 +31,8 @@ The app stores the following on your device:
 - marks on stations that failed to start;
 - a list of directory servers, starting with the one that answered last;
 - a record that you accepted the disclaimer, including the confirmation that you are 12 or older and have parental consent;
-- a log of recent errors from the last 30 days: time, error type, and station identifier.
+- a log of recent errors from the last 30 days: time, error type, and station identifier;
+- records of recent crashes from the last 30 days, three at most: time, app version, kind of crash, and place in the code. The text of error messages is not saved.
 
 We have no access to this data.
 
@@ -60,7 +61,7 @@ These servers belong to third parties and operate under their own rules. We do n
 
 **Consent.** Before opening an email, the app asks for your consent to the processing of your address and the contents of your emails. Without it, the app does not open the email, and everything else keeps working. A line stating that consent was given is added at the end of the draft. The app itself sends us nothing.
 
-**Error report.** The “Send an error report” button creates a draft email containing the app version, device model, Android version, and recent errors. The error log may include identifiers of stations that failed to play. You see the full text and can edit it or choose not to send it. Once the draft is open or the report text is copied, the app clears the error log on the device.
+**Error report.** The “Send an error report” button creates a draft email containing the app version, device model, Android version, and recent errors and crashes. If the app closed because of a crash, it offers once, on the next start, to create the same draft. The error log may include identifiers of stations that failed to play. You see the full text and can edit it or choose not to send it. Once the draft is open or the report text is copied, the app clears the error log and the crash records on the device.
 
 **Google Play statistics.** If you installed the app from Google Play and have allowed Android to send diagnostic data, Google shows the developer information about crashes, device models, and performance. It does not allow us to find out who you are.
 
@@ -81,7 +82,7 @@ These servers belong to third parties and operate under their own rules. We do n
 
 ## 6. Retention and deletion
 
-- **On your device:** you can clear the temporary copies of the directory and the search history in the app settings. Error records older than 30 days are not included in a report and are deleted when the next error is recorded. All data is deleted when you clear the app's data or uninstall the app. You can delete the backup in your Google account settings.
+- **On your device:** you can clear the temporary copies of the directory and the search history in the app settings. Records of errors and crashes older than 30 days are not included in a report and are deleted when the next record is made. All data is deleted when you clear the app's data or uninstall the app. You can delete the backup in your Google account settings.
 - **Emails:** we keep them for no longer than 12 months after the conversation ends. Rights holders' requests are kept for as long as needed to carry out the request and handle disputes.
 - **Deleting correspondence:** write to waveskein@gmail.com from the same address, and we will delete it within 30 days unless the law requires us to keep it.
 

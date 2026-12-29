@@ -22,6 +22,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.waveskein.R
 import com.waveskein.presentation.components.CONTACT_EMAIL
 import com.waveskein.presentation.disclaimer.DisclaimerText
+import com.waveskein.presentation.fakeReports
 import com.waveskein.presentation.fakeSettings
 import com.waveskein.presentation.theme.WaveSkeinTheme
 import org.junit.Assert.assertEquals
@@ -61,7 +62,8 @@ class MailConsentTest {
 
     private fun checkSettingsRow(@StringRes title: Int) {
         val viewModel = fakeSettings()
-        show { SettingsScreen(viewModel = viewModel) }
+        val reports = fakeReports()
+        show { SettingsScreen(viewModel = viewModel, reports = reports) }
         checkConsent { composeRule.onNodeWithText(context.getString(title)).performScrollTo().performClick() }
     }
 

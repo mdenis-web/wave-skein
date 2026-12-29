@@ -7,7 +7,6 @@ import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
-import com.waveskein.domain.repository.FakeErrorLogRepository
 import com.waveskein.domain.repository.SearchHistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,9 +29,8 @@ class SettingsViewModelTest {
     private val alertVoices = FakeAlertVoice()
     private val cache = FakeCacheRepository()
     private val history = FakeHistory()
-    private val errorLog = FakeErrorLogRepository()
     private val viewModel by lazy {
-        SettingsViewModel(FakeAppearance(), alertVoices, cache, history, errorLog, { true }, ErrorReporter())
+        SettingsViewModel(FakeAppearance(), alertVoices, cache, history, { true }, ErrorReporter())
     }
 
     @Before
@@ -91,17 +89,6 @@ class SettingsViewModelTest {
         assertEquals(false, viewModel.hasHistory.value)
         assertEquals(SettingsNotice.HISTORY_CLEARED, viewModel.notice.value)
         assertEquals(100L, cache.sizeBytes())
-    }
-
-    @Test
-    fun `errors from a written report do not get into the next one`() = runTest(dispatcher) {
-        errorLog.add("STATION_UNAVAILABLE", "a")
-        assertEquals(1, viewModel.lastErrors().size)
-
-        viewModel.onReportTaken()
-        runCurrent()
-
-        assertEquals(0, viewModel.lastErrors().size)
     }
 }
 
