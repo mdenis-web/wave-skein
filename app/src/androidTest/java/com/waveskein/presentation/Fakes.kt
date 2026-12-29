@@ -126,6 +126,10 @@ private object NoAppearance : AppearanceRepository {
 
     override fun setTheme(theme: AppTheme) = Unit
 
+    override val isAutoRotated = MutableStateFlow(false)
+
+    override fun setAutoRotated(isAutoRotated: Boolean) = Unit
+
     override fun language() = AppLanguage.SYSTEM
 
     override fun setLanguage(language: AppLanguage) = Unit

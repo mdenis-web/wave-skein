@@ -4,23 +4,17 @@ import android.os.Build
 import android.text.format.Formatter
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,8 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,6 +46,7 @@ import com.waveskein.presentation.components.LogoMark
 import com.waveskein.presentation.components.MailConsentDialog
 import com.waveskein.presentation.components.SOURCE_CODE_URL
 import com.waveskein.presentation.components.Toast
+import com.waveskein.presentation.components.isLargeScreen
 import com.waveskein.presentation.components.openPage
 import com.waveskein.presentation.components.writeEmail
 import com.waveskein.presentation.disclaimer.DisclaimerReader
@@ -157,6 +150,14 @@ private fun AppearanceSection(viewModel: SettingsViewModel, onOpen: (SettingsDia
             text = stringResource(currentLanguage(viewModel).title),
             onClick = { onOpen(SettingsDialog.LANGUAGE) },
         )
+        if (!LocalConfiguration.current.isLargeScreen()) {
+            SwitchRow(
+                title = stringResource(R.string.settings_rotation),
+                text = stringResource(R.string.settings_rotation_text),
+                isOn = viewModel.isAutoRotated.collectAsStateWithLifecycle().value,
+                onChange = viewModel::onAutoRotatedChange,
+            )
+        }
     }
 }
 
@@ -310,47 +311,4 @@ private fun Notice(viewModel: SettingsViewModel) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp).widthIn(max = MAX_WIDTH),
         icon = R.drawable.ic_check,
     )
-}
-
-@Composable
-private fun Section(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(title),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = scheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 6.dp).semantics { heading() },
-        )
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = scheme.surface,
-            border = BorderStroke(1.dp, scheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) { Column(content = content) }
-    }
-}
-
-@Composable
-private fun SettingRow(title: String, onClick: () -> Unit, text: String = "", enabled: Boolean = true) {
-    val scheme = MaterialTheme.colorScheme
-    Column(
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Text(
-            text = title,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = if (enabled) scheme.onSurface else scheme.onSurfaceVariant,
-        )
-        if (text.isNotEmpty()) {
-            Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = scheme.onSurfaceVariant)
-        }
-    }
 }

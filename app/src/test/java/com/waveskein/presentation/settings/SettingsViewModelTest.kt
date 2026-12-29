@@ -71,6 +71,15 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the app turns with the phone only after it is allowed`() {
+        assertEquals(false, viewModel.isAutoRotated.value)
+
+        viewModel.onAutoRotatedChange(true)
+
+        assertEquals(true, viewModel.isAutoRotated.value)
+    }
+
+    @Test
     fun `clearing the search history keeps the cache`() = runTest(dispatcher) {
         backgroundScope.launch { viewModel.hasHistory.collect {} }
         runCurrent()
@@ -131,6 +140,12 @@ private class FakeAppearance : AppearanceRepository {
 
     override fun setTheme(theme: AppTheme) {
         this.theme.value = theme
+    }
+
+    override val isAutoRotated = MutableStateFlow(false)
+
+    override fun setAutoRotated(isAutoRotated: Boolean) {
+        this.isAutoRotated.value = isAutoRotated
     }
 
     override fun language() = AppLanguage.SYSTEM

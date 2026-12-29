@@ -26,6 +26,8 @@ import kotlinx.coroutines.launch
 
 enum class SettingsNotice { CACHE_CLEARED, HISTORY_CLEARED }
 
+/** One function for each action on the screen. */
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val appearance: AppearanceRepository,
@@ -37,6 +39,8 @@ class SettingsViewModel @Inject constructor(
     private val errors: ErrorReporter,
 ) : ViewModel() {
     val theme: StateFlow<AppTheme> = appearance.theme
+
+    val isAutoRotated: StateFlow<Boolean> = appearance.isAutoRotated
 
     val alertVoice: StateFlow<AlertVoice> = alertVoices.voice
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), AlertVoice.FEMALE)
@@ -57,6 +61,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onThemeChange(theme: AppTheme) = appearance.setTheme(theme)
+
+    fun onAutoRotatedChange(isAutoRotated: Boolean) = appearance.setAutoRotated(isAutoRotated)
 
     fun language(): AppLanguage = appearance.language()
 

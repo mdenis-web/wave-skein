@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 private const val KEY_THEME = "theme"
 private const val KEY_LANGUAGE = "language"
+private const val KEY_AUTO_ROTATION = "auto_rotation"
 
 /** The backup rules refer to the file by its name. */
 private fun Context.appearancePreferences() = getSharedPreferences("appearance", Context.MODE_PRIVATE)
@@ -49,6 +50,14 @@ class AppearanceStore @Inject constructor(@param:ApplicationContext private val 
             AppTheme.DARK -> UiModeManager.MODE_NIGHT_YES
         }
         context.getSystemService(UiModeManager::class.java).setApplicationNightMode(mode)
+    }
+
+    private val mutableIsAutoRotated = MutableStateFlow(preferences.getBoolean(KEY_AUTO_ROTATION, false))
+    override val isAutoRotated: StateFlow<Boolean> = mutableIsAutoRotated.asStateFlow()
+
+    override fun setAutoRotated(isAutoRotated: Boolean) {
+        preferences.edit { putBoolean(KEY_AUTO_ROTATION, isAutoRotated) }
+        mutableIsAutoRotated.value = isAutoRotated
     }
 
     override fun language(): AppLanguage {

@@ -1,6 +1,8 @@
 package com.waveskein
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -27,6 +29,7 @@ import com.waveskein.data.appearance.withAppLanguage
 import com.waveskein.data.playback.Media3RadioPlayer
 import com.waveskein.domain.model.AppTheme
 import com.waveskein.domain.repository.AppearanceRepository
+import com.waveskein.presentation.components.isLargeScreen
 import com.waveskein.presentation.main.MainScreen
 import com.waveskein.presentation.splash.LocalIsCovered
 import com.waveskein.presentation.splash.SplashScreen
@@ -61,6 +64,8 @@ class MainActivity : ComponentActivity() {
                 AppTheme.DARK -> true
             }
             LaunchedEffect(isDark) { showSystemBars(isDark) }
+            val isAutoRotated by appearance.isAutoRotated.collectAsStateWithLifecycle()
+            LaunchedEffect(isAutoRotated) { setRotation(isAutoRotated) }
             WaveSkeinTheme(isDark) {
                 var isSplashVisible by rememberSaveable { mutableStateOf(isColdStart) }
                 var isSplashMoving by rememberSaveable { mutableStateOf(isColdStart) }
@@ -90,6 +95,16 @@ class MainActivity : ComponentActivity() {
     private fun showSystemBars(isDark: Boolean) {
         val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
+    /** On a phone on its side the keyboard covers almost everything, so turning is a choice of the user. */
+    @SuppressLint("SourceLockedOrientationActivity")
+    private fun setRotation(isAutoRotated: Boolean) {
+        requestedOrientation = if (isAutoRotated || resources.configuration.isLargeScreen()) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
     }
 
     private companion object {

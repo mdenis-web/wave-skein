@@ -192,6 +192,8 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_language">Язык</string>
+    <string name="settings_rotation">Поворачивать вместе с телефоном</string>
+    <string name="settings_rotation_text">Работает, если в телефоне включён автоповорот</string>
     <string name="settings_playback">Воспроизведение</string>
     <string name="settings_voice">Голосовое оповещение о потере интернета</string>
     <string name="settings_voice_off">Выключено</string>

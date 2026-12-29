@@ -11,7 +11,8 @@ WaveSkein should be usable by everyone. We aim for WCAG 2.2 level AA, applied to
 - Keyboard control with visible focus.
 - The "Remove animations" system setting.
 - A voice alert when the radio stops because the internet is lost, so there is no need to look at the screen. It can be turned off.
-- Screens from 320 dp wide, both orientations, tablets and split screen.
+- Screens from 320 dp wide, both orientations, tablets and split screen. On phones the app stays upright until "Turn with the phone" is turned on in the settings.
+- Long station names move in one line. With "Remove animations" they stay still and wrap instead.
 
 Automated tests check contrast and the main screens. See the rules in [AGENTS.md](AGENTS.md).
 
