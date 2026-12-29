@@ -190,6 +190,8 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_language">Language</string>
+    <string name="settings_rotation">Turn with the phone</string>
+    <string name="settings_rotation_text">Works when auto-rotate is on in the phone settings</string>
     <string name="settings_playback">Playback</string>
     <string name="settings_voice">Voice alert when the internet is lost</string>
     <string name="settings_voice_off">Off</string>

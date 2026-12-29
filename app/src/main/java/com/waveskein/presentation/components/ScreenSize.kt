@@ -1,5 +1,6 @@
 package com.waveskein.presentation.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ private val LOW_SCREEN_WITH_KEYBOARD = 600.dp
 /** Below this a text field and one row of buttons take all the space above the keyboard. */
 private val TOO_LOW_SCREEN = 320.dp
 private val WIDE_SCREEN = 600.dp
+private const val LARGE_SCREEN_DP = 600
 
 /** True on a phone on its side, where panels and bars must leave room for the content. */
 @Composable
@@ -45,3 +47,9 @@ fun isTooLowScreen(): Boolean {
 @Composable
 @ReadOnlyComposable
 fun isWideScreen(): Boolean = LocalWindowInfo.current.containerDpSize.width >= WIDE_SCREEN
+
+/**
+ * True on a tablet and an unfolded phone, however they are held.
+ * The app always turns there: both sides are long enough, and Android 16 and newer ignore a fixed orientation.
+ */
+fun Configuration.isLargeScreen(): Boolean = smallestScreenWidthDp >= LARGE_SCREEN_DP

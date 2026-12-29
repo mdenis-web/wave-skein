@@ -6,7 +6,7 @@ permalink: /legal/privacy-policy.en/
 
 # WaveSkein Privacy Policy
 
-- **Effective date:** December 28, 2026
+- **Effective date:** December 29, 2026
 - **Developer:** Denis Mironenko
 - **Contact:** waveskein@gmail.com
 
@@ -25,7 +25,7 @@ This policy explains what data is used by WaveSkein, an Android app that provide
 The app stores the following on your device:
 
 - favorite stations;
-- settings: theme, language, voice alert, selected filters, and sort order;
+- settings: theme, language, screen rotation, voice alert, selected filters, and sort order;
 - recent search queries;
 - temporary copies of the directory and station images;
 - marks on stations that failed to start;

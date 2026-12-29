@@ -1,11 +1,14 @@
 package com.waveskein.presentation.components
 
+import android.animation.ValueAnimator
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,8 +24,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waveskein.R
@@ -30,10 +37,15 @@ import com.waveskein.domain.model.Station
 import com.waveskein.presentation.stations.stationDetails
 
 private val CardShape = RoundedCornerShape(16.dp)
+private val LINE_HEIGHT = 24.sp
 
 /** As many columns as fit. Narrower cards would cut most station names. */
 val StationColumns = GridCells.Adaptive(minSize = 320.dp)
 
+/**
+ * All cards have the same height: every text takes one line, and a long one moves.
+ * Without animations nothing moves, so the texts wrap instead: reading them matters more than equal cards.
+ */
 @Composable
 fun StationCard(
     station: Station,
@@ -43,11 +55,22 @@ fun StationCard(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // The marquee itself does not follow the "Remove animations" setting.
+    isMoving: Boolean = ValueAnimator.areAnimatorsEnabled(),
 ) {
     val scheme = MaterialTheme.colorScheme
     val current = stringResource(R.string.station_current)
-    // Large system text needs more lines for the same words.
-    val maxLines = if (LocalDensity.current.fontScale > 1f) 4 else 2
+    val maxLines = when {
+        isMoving -> 1
+
+        // Large system text needs more lines for the same words.
+        LocalDensity.current.fontScale > 1f -> 4
+
+        else -> 2
+    }
+    // Letters of some scripts, such as Arabic, would make the line taller.
+    val lineHeight = with(LocalDensity.current) { LINE_HEIGHT.toDp() }
+    val lineModifier = if (isMoving) Modifier.basicMarquee().height(lineHeight) else Modifier
     Surface(
         onClick = onClick,
         shape = CardShape,
@@ -68,28 +91,37 @@ fun StationCard(
                 Text(
                     text = station.name,
                     fontSize = 15.sp,
+                    lineHeight = LINE_HEIGHT,
                     fontWeight = FontWeight.Bold,
                     color = if (isCurrent) scheme.primary else scheme.onSurface,
                     maxLines = maxLines,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = lineModifier,
                 )
                 Text(
-                    text = stationDetails(station),
+                    text = cardDetails(station, isUnavailable),
                     fontSize = 12.sp,
+                    lineHeight = LINE_HEIGHT,
                     color = scheme.onSurfaceVariant,
                     maxLines = maxLines,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = lineModifier,
                 )
-                if (isUnavailable) {
-                    Text(
-                        text = stringResource(R.string.station_unavailable),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = scheme.error,
-                    )
-                }
             }
             FavoriteButton(isFavorite, onFavoriteClick)
         }
+    }
+}
+
+/** The mark comes first, so that it is seen before the line moves. */
+@Composable
+private fun cardDetails(station: Station, isUnavailable: Boolean): AnnotatedString {
+    val details = stationDetails(station)
+    if (!isUnavailable) return AnnotatedString(details)
+    return buildAnnotatedString {
+        withStyle(SpanStyle(MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)) {
+            append(stringResource(R.string.station_unavailable))
+        }
+        if (details.isNotEmpty()) append(" · $details")
     }
 }
