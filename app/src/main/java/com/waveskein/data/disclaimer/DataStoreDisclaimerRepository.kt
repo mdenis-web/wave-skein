@@ -43,7 +43,7 @@ class DataStoreDisclaimerRepository @Inject constructor(
 
     private companion object {
         /** Raise it when the text changes in a way that needs a new consent. */
-        const val TEXT_VERSION = 1
+        const val TEXT_VERSION = 2
         val KEY = intPreferencesKey("accepted_disclaimer_version")
     }
 }

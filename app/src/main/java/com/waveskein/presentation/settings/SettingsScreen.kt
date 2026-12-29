@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +51,8 @@ import com.waveskein.presentation.components.writeEmail
 import com.waveskein.presentation.disclaimer.DisclaimerReader
 import com.waveskein.presentation.disclaimer.LegalDocument
 import com.waveskein.presentation.licenses.LicensesDialog
-import kotlinx.coroutines.launch
+import com.waveskein.presentation.report.ReportViewModel
+import com.waveskein.presentation.report.SendReport
 
 private val MAX_WIDTH = 640.dp
 private const val NOTICE_MS = 6_000L
@@ -85,12 +85,13 @@ private val AppLanguage.title: Int
     }
 
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+    reports: ReportViewModel = hiltViewModel(),
+) {
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
-    var unsentReport by rememberSaveable { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val reportSubject = stringResource(R.string.report_subject)
     LaunchedEffect(Unit) { viewModel.onOpen() }
 
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -120,20 +121,10 @@ fun SettingsScreen(modifier: Modifier = Modifier, viewModel: SettingsViewModel =
             onDismiss = { dialog = null },
         )
 
-        SettingsDialog.REPORT -> MailConsentDialog(
-            onAgree = {
-                scope.launch {
-                    val report = context.errorReport(viewModel.lastErrors())
-                    if (context.writeEmail(reportSubject, report)) viewModel.onReportTaken() else unsentReport = report
-                }
-            },
-            onLinkFailed = viewModel::onLinkFailed,
-            onDismiss = { dialog = null },
-        )
+        SettingsDialog.REPORT -> SendReport(reports, onClose = { dialog = null })
 
         else -> OpenedDialog(opened, viewModel, onClose = { dialog = null })
     }
-    unsentReport?.let { ReportTextDialog(it, viewModel::onReportTaken, onDismiss = { unsentReport = null }) }
 }
 
 @Composable

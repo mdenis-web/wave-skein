@@ -6,7 +6,7 @@ permalink: /legal/copyright-policy.en/
 
 # WaveSkein Copyright Policy
 
-- **Effective date:** December 25, 2026
+- **Effective date:** December 29, 2026
 - **Developer:** Denis Mironenko
 - **Send requests to:** waveskein@gmail.com
 
@@ -20,7 +20,7 @@ Rights to broadcasts, music, and station names and logos belong to their owners.
 
 ## 2. What we can do
 
-We can hide a station or its logo in all installed copies of WaveSkein.
+We can hide a station or its logo in all installed copies of WaveSkein. We may also hide a station for other reasons, for example when required by law; they are listed in the [Terms of Use](terms-of-use.en.md).
 
 We **cannot** stop the stream itself, correct a station name, or delete an entry from Radio Browser. For that, contact the broadcaster, its hosting provider, and [Radio Browser](https://www.radio-browser.info/).
 

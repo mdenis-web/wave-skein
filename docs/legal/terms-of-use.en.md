@@ -6,7 +6,7 @@ permalink: /legal/terms-of-use.en/
 
 # WaveSkein Terms of Use
 
-- **Effective date:** December 25, 2026
+- **Effective date:** December 29, 2026
 - **Developer:** Denis Mironenko
 - **Contact:** waveskein@gmail.com
 
@@ -18,13 +18,15 @@ WaveSkein is a free directory and player for publicly available internet radio s
 
 We do not broadcast, host, record, or retransmit audio. We are not affiliated with any station unless expressly stated otherwise.
 
-## 2. Age restriction: 18+
+## 2. Age restriction: 12+
 
-The app is intended for adults only. By tapping “I accept”, you confirm that you are at least 18 years old and have reached the age of majority in your country. If this is not the case, do not use the app.
+The app is intended for users aged 12 and over. If you are under 18, use it with the consent of your parents or legal guardians. By tapping “I accept”, you confirm that you are at least 12 years old and that you have this consent if you need it. If this is not the case, do not use the app.
 
-The “18+” mark applies to the app as a whole. We use it as a precaution: broadcast content is determined by the stations, and we do not listen to it or review it in advance. The mark does not mean that every station broadcasts adult material.
+The “12+” mark applies to the app as a whole. Broadcast content is determined by the stations, and we do not listen to it or review it in advance. Broadcasts may contain topics and language that are not suitable for children.
 
-We do not assign age categories to individual stations. If a station or the directory states its own category, they are responsible for it. The app does not check identity documents, so do not let children use it.
+The app hides stations that the directory clearly marks as adult material. The marks are set by the authors of directory entries, are not always present, and may be wrong, so this protection is incomplete. If you find a station that is not suitable for the age of 12+, write to us.
+
+We do not assign age categories to individual stations. If a station or the directory states its own category, they are responsible for it. The app does not check identity documents, so parents should know what their child listens to.
 
 ## 3. What you may do
 

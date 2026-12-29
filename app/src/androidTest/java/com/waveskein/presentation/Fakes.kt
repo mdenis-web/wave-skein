@@ -17,6 +17,8 @@ import com.waveskein.domain.repository.AlertVoiceRepository
 import com.waveskein.domain.repository.AppearanceRepository
 import com.waveskein.domain.repository.CacheRepository
 import com.waveskein.domain.repository.CatalogSettingsRepository
+import com.waveskein.domain.repository.CrashLogRepository
+import com.waveskein.domain.repository.CrashRecord
 import com.waveskein.domain.repository.ErrorLogRepository
 import com.waveskein.domain.repository.ErrorRecord
 import com.waveskein.domain.repository.FavoriteRepository
@@ -24,6 +26,7 @@ import com.waveskein.domain.repository.HiddenStationRepository
 import com.waveskein.domain.repository.SearchHistoryRepository
 import com.waveskein.domain.repository.StationFailureRepository
 import com.waveskein.domain.repository.StationRepository
+import com.waveskein.presentation.report.ReportViewModel
 import com.waveskein.presentation.settings.SettingsViewModel
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,10 +119,11 @@ fun fakeSettings() = SettingsViewModel(
     alertVoices = FakeAlertVoice(),
     cache = NoCache,
     history = FakeHistory("jazz"),
-    errorLog = NoErrors,
     network = { true },
     errors = ErrorReporter(),
 )
+
+fun fakeReports() = ReportViewModel(NoErrors, NoCrashes, ErrorReporter())
 
 private object NoAppearance : AppearanceRepository {
     override val theme = MutableStateFlow(AppTheme.SYSTEM)
@@ -153,6 +157,14 @@ private object NoErrors : ErrorLogRepository {
     override suspend fun getAll() = emptyList<ErrorRecord>()
 
     override suspend fun add(type: String, stationId: String?) = Unit
+
+    override suspend fun clear() = Unit
+}
+
+private object NoCrashes : CrashLogRepository {
+    override suspend fun getAll() = emptyList<CrashRecord>()
+
+    override suspend fun takeNew() = false
 
     override suspend fun clear() = Unit
 }

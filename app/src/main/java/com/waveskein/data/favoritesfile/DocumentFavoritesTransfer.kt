@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.core.net.toUri
 import com.waveskein.domain.repository.FavoriteRepository
 import com.waveskein.domain.repository.FavoritesTransfer
+import com.waveskein.domain.repository.HiddenStationRepository
 import com.waveskein.domain.repository.ImportResult
 import com.waveskein.domain.repository.WrongFileException
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -14,6 +15,7 @@ import java.io.InputStream
 import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -21,6 +23,7 @@ import timber.log.Timber
 class DocumentFavoritesTransfer @Inject constructor(
     @ApplicationContext context: Context,
     private val favorites: FavoriteRepository,
+    private val hiddenStations: HiddenStationRepository,
     private val clock: Clock,
 ) : FavoritesTransfer {
     private val resolver: ContentResolver = context.contentResolver
@@ -36,8 +39,14 @@ class DocumentFavoritesTransfer @Inject constructor(
     override suspend fun importFrom(fileUri: String): Result<ImportResult> = accessFile {
         val input = resolver.openInputStream(fileUri.toUri()) ?: throw IOException("Could not open the file")
         val file = FavoritesFileFormat.decode(input.use { it.readLimited() }, clock.instant())
-        val added = favorites.add(file.favorites)
-        ImportResult(added, alreadySaved = file.favorites.size - added, skipped = file.skipped)
+        val hidden = hiddenStations.hidden.first()
+        val allowed = file.favorites.filterNot { hidden.hides(it.station) }
+        val added = favorites.add(allowed)
+        ImportResult(
+            added = added,
+            alreadySaved = allowed.size - added,
+            skipped = file.skipped + file.favorites.size - allowed.size,
+        )
     }
 
     private suspend fun <T> accessFile(action: suspend () -> T): Result<T> = withContext(Dispatchers.IO) {

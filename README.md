@@ -20,7 +20,7 @@ audio content. See the
 ## Download
 
 Get the APK from [Releases](https://github.com/mdenis-web/wave-skein/releases). It works on Android 8.0
-and newer. **18+. For adults only.**
+and newer. **12+. Under 18 with parental consent.**
 
 1. Open the downloaded file on the phone.
 2. Allow the browser or the file manager to install apps when Android asks.
@@ -72,7 +72,8 @@ waveskein.keyPassword=...
 ```
 
 `powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1` builds the APK for GitHub Releases
-and checks its signature. `./gradlew bundleRelease` builds a bundle for a store.
+and checks its signature. Keep the `mapping.txt` it puts next to the APK:
+the `retrace` tool needs it to show the lines of code in a crash report. `./gradlew bundleRelease` builds a bundle for a store.
 
 The texts and pictures of the store page are in `fastlane/metadata/android/`.
 

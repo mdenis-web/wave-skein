@@ -8,8 +8,9 @@ GitHub turns off daily runs after 60 days without activity in the repository. Th
 
 ## blocked-stations.json
 
-Stations that every installed copy of the app hides, usually at a rights holder's request.
-The app reads the file at most once a day.
+Stations that every installed copy of the app hides: at a rights holder's request, or when the law requires it.
+The app reads the file at most once a day. Every build also contains it, for the time before the first download.
+Stations with the tags `erotic`, `explicit`, `nsfw`, `porn` or `xxx` are hidden by the app itself and are not listed here.
 
 ```json
 {
@@ -23,7 +24,7 @@ The app reads the file at most once a day.
 - `id`: the `stationuuid` from [Radio Browser](https://www.radio-browser.info/).
 - `hide`: `station` hides the station everywhere and stops it, `logo` hides only its picture.
 
-Do not add names of people who asked for the change: the file is public.
+Do not add names of people who asked for the change, or the reasons: the file is public.
 
 ## catalog/stations.jsonl.gz
 

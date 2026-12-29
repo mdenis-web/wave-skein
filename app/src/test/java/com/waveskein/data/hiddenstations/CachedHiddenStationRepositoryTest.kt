@@ -25,12 +25,14 @@ class CachedHiddenStationRepositoryTest {
             return answer()
         }
     }
+    private val storage = InMemoryPreferences()
+    private val builtIn = HiddenStations(stationIds = setOf("built-in"))
     private val expected = HiddenStations(stationIds = setOf("a"), logoIds = setOf("b"))
 
     @Test
     fun `list is received once a day`() = runTest {
         val repository = createRepository()
-        assertEquals(HiddenStations(), repository.hidden.first())
+        assertEquals(builtIn, repository.hidden.first())
 
         repeat(2) { repository.refreshIfOld() }
         assertEquals(expected, repository.hidden.first())
@@ -67,9 +69,22 @@ class CachedHiddenStationRepositoryTest {
         assertEquals(2, requests)
     }
 
-    private fun createRepository() = CachedHiddenStationRepository(
+    @Test
+    fun `after an update both lists work until the next answer`() = runTest {
+        createRepository().refreshIfOld()
+
+        val updated = createRepository(appVersion = 2)
+        assertEquals(expected + builtIn, updated.hidden.first())
+
+        updated.refreshIfOld()
+        assertEquals(expected, updated.hidden.first())
+        assertEquals(2, requests)
+    }
+
+    private fun createRepository(appVersion: Int = 1) = CachedHiddenStationRepository(
         api,
-        InMemoryPreferences(),
+        storage,
+        BuiltInHiddenStations(appVersion) { builtIn },
         clock,
     )
 }

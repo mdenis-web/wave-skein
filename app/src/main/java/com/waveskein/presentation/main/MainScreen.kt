@@ -50,6 +50,7 @@ import com.waveskein.presentation.components.isLowScreen
 import com.waveskein.presentation.components.isWideScreen
 import com.waveskein.presentation.disclaimer.DisclaimerDialog
 import com.waveskein.presentation.favorites.FavoritesScreen
+import com.waveskein.presentation.report.CrashOffer
 import com.waveskein.presentation.settings.SettingsScreen
 import com.waveskein.presentation.stations.StationsScreen
 import com.waveskein.presentation.theme.WaveSkeinTheme
@@ -87,6 +88,7 @@ fun MainScreen(isCovered: Boolean, modifier: Modifier = Modifier, viewModel: Mai
         DisclaimerDialog(onAccept = viewModel::onDisclaimerAccept, onLinkFailed = viewModel::onLinkFailed)
     }
     if (isReady) {
+        CrashOffer()
         messages.critical?.let { error -> CriticalDialog(error, onDismiss = { viewModel.onDismiss(error) }) }
     }
 }

@@ -35,11 +35,15 @@ $fingerprint = [regex]::Match(($certificate -join "`n"), 'certificate SHA-256 di
 New-Item -ItemType Directory -Force build/release | Out-Null
 $file = "build/release/WaveSkein-$version.apk"
 Copy-Item $apk $file -Force
+# Without this file nobody can tell which line of the code a crash report means.
+$mapping = "build/release/WaveSkein-$version-mapping.txt"
+Copy-Item app/build/outputs/mapping/release/mapping.txt $mapping -Force
 $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
 
 Write-Host ''
 Write-Host "Version:         $version ($code)"
 Write-Host "Tag:             v$version"
 Write-Host "File:            $(Join-Path $root $file)"
+Write-Host "Mapping:         $(Join-Path $root $mapping)"
 Write-Host "File SHA-256:    $hash"
 Write-Host "Key fingerprint: $fingerprint"
