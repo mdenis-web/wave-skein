@@ -1,6 +1,6 @@
 # Builds the signed APK for GitHub Releases and checks its signature.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
-# The key is described in ~/.gradle/gradle.properties, see README.md.
+# The path of the key is in ~/.gradle/gradle.properties, see README.md. The script asks for its password.
 param([switch]$AllowChanges)
 
 $ErrorActionPreference = 'Stop'
@@ -19,10 +19,23 @@ if (-not $version -or -not $code) { throw 'No version in app/build.gradle.kts.' 
 # An old file must not be taken for a new one.
 $output = 'app/build/outputs/apk/release'
 if (Test-Path $output) { Remove-Item "$output/*.apk" }
-& ./gradlew.bat assembleRelease
+
+$secret = Read-Host 'Password of the release key' -AsSecureString
+if ($secret.Length -eq 0) { throw 'The password is empty.' }
+$variables = 'ORG_GRADLE_PROJECT_waveskein.storePassword', 'ORG_GRADLE_PROJECT_waveskein.keyPassword'
+try {
+    # Gradle reads such variables as project properties, and they win over gradle.properties.
+    $password = [Net.NetworkCredential]::new('', $secret).Password
+    foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, $password) }
+    # The password must not stay in a waiting daemon or in the configuration cache on the disk.
+    & ./gradlew.bat --no-daemon --no-configuration-cache assembleRelease
+} finally {
+    foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, $null) }
+    $password = $null
+}
 if ($LASTEXITCODE -ne 0) { throw 'The build failed, see the messages above.' }
 $apk = "$output/app-release.apk"
-if (-not (Test-Path $apk)) { throw 'The APK is not signed: set the key in ~/.gradle/gradle.properties.' }
+if (-not (Test-Path $apk)) { throw 'The APK is not signed: set waveskein.storeFile and waveskein.keyAlias in ~/.gradle/gradle.properties.' }
 
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA/Android/Sdk" }
 $signer = Get-ChildItem "$sdk/build-tools/*/apksigner.bat" | Sort-Object { [version]$_.Directory.Name } | Select-Object -Last 1

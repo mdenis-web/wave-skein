@@ -29,14 +29,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // The release key and its passwords stay outside the repository, in ~/.gradle/gradle.properties.
+    // The release key stays outside the repository, its path is in ~/.gradle/gradle.properties.
+    // scripts/build-release.ps1 asks for the password. Without it other builds work and a release is not signed.
     val releaseKey = providers.gradleProperty("waveskein.storeFile").orNull
-    if (releaseKey != null) {
+    val releasePassword = providers.gradleProperty("waveskein.storePassword").orNull
+    if (releaseKey != null && releasePassword != null) {
         signingConfigs.create("release") {
             storeFile = file(releaseKey)
-            storePassword = providers.gradleProperty("waveskein.storePassword").get()
+            storePassword = releasePassword
             keyAlias = providers.gradleProperty("waveskein.keyAlias").get()
-            keyPassword = providers.gradleProperty("waveskein.keyPassword").get()
+            keyPassword = providers.gradleProperty("waveskein.keyPassword").getOrElse(releasePassword)
         }
     }
 
