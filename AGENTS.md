@@ -40,6 +40,13 @@ Never commit:
 
 If a secret has been pushed, revoke it first. Deleting it in a later commit is not enough.
 
+## Project files stay local
+
+Mockups, drafts, reports, notes and other working material are saved as files inside the project folder.
+Private ones go to `ia-docs/`, which is not in Git.
+AI agents do not create copies in cloud services, such as online artifacts, documents or file sharing, unless the user asks for it in the current message.
+Pushing to this repository and publishing releases follow their own rules above.
+
 ## Documentation
 
 Every change in the app includes the documents it makes outdated, in the same pull request. Check:
