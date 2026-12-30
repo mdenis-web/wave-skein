@@ -66,14 +66,15 @@ A release is signed with a key outside this repository. Describe it in `~/.gradl
 
 ```properties
 waveskein.storeFile=C:/keys/waveskein.jks
-waveskein.storePassword=...
 waveskein.keyAlias=waveskein
-waveskein.keyPassword=...
 ```
 
-`powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1` builds the APK for GitHub Releases
-and checks its signature. Keep the `mapping.txt` it puts next to the APK:
-the `retrace` tool needs it to show the lines of code in a crash report. `./gradlew bundleRelease` builds a bundle for a store.
+Do not write the password there: the file is not encrypted.
+
+`powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1` asks for the password of the key,
+builds the APK for GitHub Releases and checks its signature. Keep the `mapping.txt` it puts next to the APK:
+the `retrace` tool needs it to show the lines of code in a crash report. `./gradlew bundleRelease` builds a bundle for a store;
+it is signed only when Gradle also gets the `waveskein.storePassword` property.
 
 The texts and pictures of the store page are in `fastlane/metadata/android/`.
 
